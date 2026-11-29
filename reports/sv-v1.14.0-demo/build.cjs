@@ -110,14 +110,14 @@ ${css}
 <header class="mast">
   <div class="eyebrow"><span>safety.viz</span><span class="dot"></span><span>v1.14.0</span><span class="dot"></span><span id="status-word">${STATUS_WORD}</span><span class="dot"></span><span>Annotated demo</span></div>
   <h1>safety.viz <span class="v">v1.14.0</span>: the demo app moves out, the charts stay</h1>
-  <p class="lede">The demo app has left safety.viz. It lives on as ${a(STV_SITE, 'study.viz')}, in ${a(STV, 'its own repository')}. This release adds nothing. This page shows what a reader, a page author and a chart developer will notice: where old links now go, what did not change, and what got smaller.</p>
+  <p class="lede">The demo app has left safety.viz. It lives on as ${a(STV_SITE, 'study.viz')}, in ${a(STV, 'its own repository')}. This release adds no feature. This page shows what a reader, a page author and a chart developer will notice: where old links now go, what did not change, and what got smaller.</p>
   <div class="facts"><span>Captured ${esc(date)}, ${esc(time)} Eastern</span><span>Dev site at ${esc(devCommit)}</span><span>${held} of ${held} checks held</span><span>1,400 by 900 window, light theme</span></div>
 
   <div class="note">
     <div class="lbl">Where it stands</div>
     <ul>
       <li id="rc-links">${STANDS}</li>
-      <li>Every capture here is of safety.viz’s dev site, ${a(DEV, url(DEV))}, published from commit ${esc(devCommit)}, the removal. The released site, ${a(ROOT, url(ROOT))}, is still v1.13.0 (commit ${esc(c.site.rootCommit)}) and still serves the demo app at <code>demo/</code>. It forwards only once v1.14.0 is published.</li>
+      <li>Every capture here is of safety.viz’s dev site, ${a(DEV, url(DEV))}, published from commit ${esc(devCommit)}, which holds the removal (16cf9c2f) and the enroll spelling task after it. The released site, ${a(ROOT, url(ROOT))}, is still v1.13.0 (commit ${esc(c.site.rootCommit)}) and still serves the demo app at <code>demo/</code>. It forwards only once v1.14.0 is published.</li>
       <li>The dev site’s header reads ${q(G.dev.version)}: it is built from <code>dev</code> before the version moves. The release candidate’s build names 1.14.0.</li>
       <li>Nothing here is qualified or validated. The charts carry their own status labels, unchanged.</li>
     </ul>
@@ -127,7 +127,7 @@ ${css}
     <div class="lbl">In short</div>
     <ul>
       <li>An old link to the demo, such as <code>demo/#rbqm</code>, lands on study.viz with the part after <code>?</code> and <code>#</code> kept.</li>
-      <li>The gallery and the Safety Histogram’s page read the same as on the released site, and the chart bundle is byte for byte the one tagged v1.13.0.</li>
+      <li>The gallery and the Safety Histogram’s page read the same as on the released site${G.wordDiffs.length ? ', but for one word spelled anew' : ''}, and the chart bundle is byte for byte the one tagged v1.13.0.</li>
       <li>The Domains page lists ${esc(D.dev.feeds)} charts, where it listed ${esc(D.released.feeds)}: bio.viz’s five are no longer there.</li>
       <li>For a developer: ${n(CL.gone)} files and ${n(CL.scriptsGone.length)} npm scripts are gone, and the required check took ${esc(after[0].wall)} and ${esc(after[1].wall)}, where it took ${esc(before.join(', '))} before.</li>
     </ul>
@@ -180,12 +180,12 @@ ${css}
     <thead><tr><th>What was read</th><th>Dev site beside the released site</th></tr></thead>
     <tbody>
       <tr><td>The gallery’s cards</td><td data-h="Result">The same ${n(G.dev.cards.length)} cards, in the same order</td></tr>
-      <tr><td>The gallery’s words</td><td data-h="Result">The same</td></tr>
+      <tr><td>The gallery’s words</td><td data-h="Result">${G.wordDiffs.length ? `The same, but for ${G.wordDiffs.map((d) => `${q(d.released)} now spelled ${q(d.dev)}`).join(', ')}${cite(svIssue(450), 'safety.viz #450')}` : 'The same'}</td></tr>
       <tr><td>The Safety Histogram page’s words</td><td data-h="Result">The same; the chart draws</td></tr>
       <tr><td>The chart bundle each page loads</td><td data-h="Result">The same bytes, and the same as the file tagged v1.13.0</td></tr>
     </tbody>
   </table>
-  ${solo('gallery-dev.png', 'The gallery, dev site', 'The safety.viz docs gallery: the header with a Demo app link, then cards for the Safety Histogram, Safety Outlier Explorer and Safety Results Over Time.', ['The Demo app link, which now opens study.viz.', 'The chart cards, as on the released site.'], 'The only change on the page is where the Demo app link goes.')}
+  ${solo('gallery-dev.png', 'The gallery, dev site', 'The safety.viz docs gallery: the header with a Demo app link, then cards for the Safety Histogram, Safety Outlier Explorer and Safety Results Over Time.', ['The Demo app link, which now opens study.viz.', 'The chart cards, as on the released site.'], G.wordDiffs.length ? 'Beside the spelling of enroll, the only change on the page is where the Demo app link goes.' : 'The only change on the page is where the Demo app link goes.')}
   ${solo('histogram-dev.png', 'A chart page, dev site', 'The Safety Histogram’s page: its controls on the left and one histogram per measure.', [], `It loads <code>${esc(CH.dev.bundle.replace(DEV, ''))}</code>. In the release that folder is named <code>dist/safety.viz-1.14.0/</code>, with the same four files byte for byte.`)}
   ${steps([[`Open ${a(`${DEV}histogram/`, 'the Safety Histogram on the dev site')} and ${a(`${ROOT}histogram/`, 'on the released site')}.`, 'The two pages read and draw the same.']])}
 </section>

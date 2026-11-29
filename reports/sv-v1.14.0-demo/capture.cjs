@@ -198,8 +198,15 @@ async function mainText(page) {
   const sameCards = JSON.stringify(capture.gallery.dev.cards) === JSON.stringify(capture.gallery.released.cards);
   capture.gallery.sameCards = sameCards;
   capture.gallery.sameText = capture.gallery.dev.text === capture.gallery.released.text;
+  // Words that differ, position by position. The one change allowed beside
+  // the Demo app link is the spelling of enroll (safety.viz #450), if dev has it.
+  const wd = capture.gallery.dev.text.split(' ');
+  const wr = capture.gallery.released.text.split(' ');
+  capture.gallery.wordDiffs = wd.length === wr.length ? wd.map((w, i) => (w === wr[i] ? null : { released: wr[i], dev: w })).filter(Boolean) : 'different length';
+  const onlySpelling =
+    Array.isArray(capture.gallery.wordDiffs) && capture.gallery.wordDiffs.every((d) => /^enrol/i.test(d.released) && /^enroll/i.test(d.dev));
   check('the gallery lists the same cards on dev as on the released site', sameCards && capture.gallery.dev.cards.length > 0, capture.gallery.dev.cards.length);
-  check('the gallery’s words are the same on dev as on the released site', capture.gallery.sameText, null);
+  check('the gallery’s words are the same on dev as on the released site, but for the spelling of enroll', onlySpelling, capture.gallery.wordDiffs);
   check('dev’s Demo app link opens study.viz', capture.gallery.dev.demoLink === STUDY_VIZ, capture.gallery.dev.demoLink);
 
   // ------------------------------------------------------------ chart page
