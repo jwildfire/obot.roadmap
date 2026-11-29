@@ -242,9 +242,12 @@ merging anything there. Never work around a ruleset.
 
 A ruleset requires a check by its name. When the check is more than one job, the name
 must not be able to go green unless every test ran and passed. safety.viz's check is the
-model: four jobs in its
+model: three jobs in its
 [`.github/workflows/ci.yml`](https://github.com/jwildfire/safety.viz/blob/dev/.github/workflows/ci.yml),
-described in its `CONTRIBUTING.md` under "How the check is laid out".
+described in its `CONTRIBUTING.md` under "How the check is laid out". Up to v1.13.0 it had
+a fourth job, which ran the browser suite's real-R tests; that
+[earlier file](https://github.com/jwildfire/safety.viz/blob/v1.13.0/.github/workflows/ci.yml)
+shows two jobs sharing one suite.
 
 - One gate job carries the required name. It always runs (`if: always()`), it needs every
   other job, and its first step fails unless each of them ended in success. GitHub counts
