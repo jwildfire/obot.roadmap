@@ -23,8 +23,11 @@
 #     release ruleset       pull request required, 1 approving review, stale approvals
 #                           dismissed on push, Copilot code review requested on every
 #                           pull request and on every later push, no force push, no deletion
-#     tag ruleset           release tags (v*) cannot be moved or deleted. Written here,
-#                           not switched on: see TAGS below
+#     tag ruleset           release tags (v*) cannot be moved or deleted; making a new
+#                           one is not restricted. A mistake in a release is never
+#                           fixed by tagging again: publish the next patch version
+#     site branch ruleset   where the row names one: no force push, no deletion on
+#                           the branch GitHub Pages serves
 #   Level 2, the floor: sites, games, the fork and the hub.
 #     one ruleset           no force push and no deletion on the default branch, and
 #                           nothing else. Settings are left as they are, except on the
@@ -40,7 +43,8 @@ set -euo pipefail
 
 # Level 1.
 # repo | integration branch | release branch | CI checks required on the integration
-# branch, by the name GitHub reports, separated by ";" ("" = none yet)
+# branch, by the name GitHub reports, separated by ";" ("" = none yet) | a site branch
+# to hold to the floor (optional)
 REPOS=(
   "safety.viz|dev|main|Build, format, and test"
   # The four checks of gsm.safety's older ruleset "integration: checks required" (2026-09-10),
@@ -55,9 +59,10 @@ REPOS=(
   # sitting, rules first (security.hq, 2026-11-26): with the bot installed and no rules
   # it could push straight to main.
   "study.builder|dev|main|Format, copies, tests and build"
-  # No check yet: sim.study's browser checks run on no pull request today. Name the
-  # check here when its workflow exists.
-  "sim.study|dev|main|"
+  # "Browser checks" is the job of sim.study's Test workflow, on dev since 2026-12-01.
+  # Its site is served from gh-pages, which its Pages workflow pushes to with a write
+  # token; that workflow adds commits and never forces, so the floor does not stop it.
+  "sim.study|dev|main|Browser checks|gh-pages"
   "demo-301|main|site|"
   "obot.agent|main|stable|"
 )
@@ -90,10 +95,11 @@ FLOOR=(
   "gameon|main|"
 )
 
-# The tag ruleset is written but not switched on: security.hq's view was asked for on
-# 2026-12-01 and is not in. With TAGS=off (the default) plan says so, apply writes no
-# tag ruleset and check does not ask for one. GITHUB_FLOWS_TAGS=on switches it on.
-TAGS=${GITHUB_FLOWS_TAGS:-off}
+# The tag ruleset is on (security.hq had no concern, 2026-12-01). No workflow on a
+# level 1 repository moves or deletes a tag: gsm.safety's and gsm.bio's release
+# workflow attaches a file to a release that exists. GITHUB_FLOWS_TAGS=off leaves the
+# tag ruleset out: plan says so, apply writes none and check does not ask for one.
+TAGS=${GITHUB_FLOWS_TAGS:-on}
 
 OWNER=jwildfire
 MODE=${1:-check}; shift || true
@@ -270,7 +276,7 @@ one() { # $1 repo, $2 kind (lane/floor), $3 settings (1/0), $4… the branches i
         if [ "$TAGS" = on ]; then
           echo "ruleset '$(jq -r .name <<<"$b")' on refs/tags/v*: update, deletion  (now: $(now "$(ruleset_drift "$repo" "$b")"))"
         else
-          echo "ruleset '$(jq -r .name <<<"$b")' on refs/tags/v*: not switched on, so apply will not write it (GITHUB_FLOWS_TAGS=on switches it on)"
+          echo "ruleset '$(jq -r .name <<<"$b")' on refs/tags/v*: switched off by GITHUB_FLOWS_TAGS=off, so apply will not write it"
         fi
       fi
       [ -n "$left" ] && echo "not touched by apply: ${left%; }"
@@ -297,11 +303,16 @@ one() { # $1 repo, $2 kind (lane/floor), $3 settings (1/0), $4… the branches i
 }
 
 for row in "${REPOS[@]}"; do
-  IFS='|' read -r repo integ release check <<<"$row"
+  IFS='|' read -r repo integ release check site <<<"$row"
   wanted "$repo" || continue
   BODIES=("$(ruleset_body "integration: checks and auto-merge" "$integ" "$(integration_rules "$check")")"
           "$(ruleset_body "release: review required" "$release" "$(release_rules 1)")")
-  one "$repo" lane 1 "$integ" "$release"
+  if [ -n "$site" ]; then
+    BODIES+=("$(ruleset_body "$site: no force push, no deletion" "$site" "$(protect_rules)")")
+    one "$repo" lane 1 "$integ" "$release" "$site"
+  else
+    one "$repo" lane 1 "$integ" "$release"
+  fi
 done
 for row in "${FLOOR[@]}"; do
   IFS='|' read -r repo branch settings <<<"$row"

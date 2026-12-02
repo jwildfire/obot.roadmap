@@ -227,8 +227,11 @@ At both levels:
 - A repository in neither list is a gap: `check` says so, and it has no level until
   @jwildfire gives it one.
 
-Release tags (`v*`) are to be protected from being moved or deleted on level 1. That
-ruleset is written in the script and is not switched on yet.
+On level 1 a tag ruleset keeps release tags (`v*`) from being moved or deleted; making a
+new tag is not restricted. A mistake in a release is never fixed by tagging again:
+publish the next patch version. Where a repository's site is served from a branch a
+workflow pushes to, the script can hold that branch to the floor as well; sim.study's
+`gh-pages` is the first.
 
 The command that creates a release-branch ruleset, run from a checkout of the repository
 by @jwildfire:
