@@ -12,6 +12,7 @@ So far: @jwildfire approves a release candidate on GitHub or in the session's ap
 ## What's new
 
 - **obot.roadmap is licensed under the Apache License 2.0,** the licence the other obot repositories carry. The repository has a LICENSE file and the README says so.
+- **One standard for branch rules, at two levels.** `scripts/github-flows.sh` now lists every repository: the release lane (study.builder and sim.study join it) and a floor of no force push and no deletion for sites, games and a fork. It requires several checks where a repository has them, and its `plan` and `check` name leftover rulesets and old-style protection for @jwildfire to remove. The developer guidelines say so. [#TBD](https://github.com/jwildfire/obot.roadmap/issues/TBD)
 
 # obot.roadmap v0.5 — local sessions and the tracker
 

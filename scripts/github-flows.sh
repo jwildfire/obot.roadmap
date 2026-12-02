@@ -14,34 +14,87 @@
 # rulesets API refuses anything less) and `jq`. Idempotent: rulesets are found by
 # name and updated in place; settings are only written when they differ.
 #
-# What the standard is, per repository kind:
-#   repository settings   auto-merge allowed, delete branch on merge
-#   integration ruleset   pull request required (0 approvals), the CI check required
-#                         where one is named below, no force push, no deletion
-#   release ruleset       pull request required, 1 approving review, stale approvals
-#                         dismissed on push, Copilot code review requested on every
-#                         pull request and on every later push, no force push, no deletion
-#   the hub               no-force-push and no-deletion on main only: prep sessions
-#                         commit to main directly under the standing grant (2026-09-11)
-#   every ruleset         nobody may bypass it: the bypass list is empty
+# What the standard is (the audit of 2026-12-01, agreed by @jwildfire that day):
+#   Level 1, the release lane: every repository that publishes releases or that the
+#   agents build software in.
+#     repository settings   auto-merge allowed, delete branch on merge
+#     integration ruleset   pull request required (0 approvals), every CI check named
+#                           below required, no force push, no deletion
+#     release ruleset       pull request required, 1 approving review, stale approvals
+#                           dismissed on push, Copilot code review requested on every
+#                           pull request and on every later push, no force push, no deletion
+#     tag ruleset           release tags (v*) cannot be moved or deleted. Written here,
+#                           not switched on: see TAGS below
+#   Level 2, the floor: sites, games, the fork and the hub.
+#     one ruleset           no force push and no deletion on the default branch, and
+#                           nothing else. Settings are left as they are, except on the
+#                           hub, which takes bot pull requests with auto-merge
+#   Every ruleset           nobody may bypass it: the bypass list is empty
+#   Leftovers               no other branch ruleset, and no old-style branch protection
+#                           on a branch this script rules. This script never removes
+#                           one: plan and check name each, and @jwildfire deletes it
 #
 # Copilot code review as a ruleset rule needs a Copilot plan that offers it; when the
 # API rejects the rule the release ruleset is written without it and the line says so.
 set -euo pipefail
 
-# repo | integration branch | release branch | CI check name required on the integration branch ("" = none yet)
+# Level 1.
+# repo | integration branch | release branch | CI checks required on the integration
+# branch, by the name GitHub reports, separated by ";" ("" = none yet)
 REPOS=(
   "safety.viz|dev|main|Build, format, and test"
-  "gsm.safety|dev|main|"
+  # The four checks of gsm.safety's older ruleset "integration: checks required" (2026-09-10),
+  # which becomes a leftover once this row is applied.
+  "gsm.safety|dev|main|ubuntu-latest (release);ubuntu-latest (4.3.3);parity;qcthat / qcthat-reports"
   "bio.viz|dev|main|Build, format, and test"
   "study.viz|dev|main|Build, format, and test"
   "gsm.bio|dev|main|R-CMD-check"
-  "open.csr|dev|main|"
-  "open.gismo|dev|main|"
+  "open.csr|dev|main|Node — tests, guards, site;R — opencsr testthat suite"
+  "open.gismo|dev|main|R-CMD-check;site-tests"
+  # Apply these two only once the dev branch exists, and install the bot in the same
+  # sitting, rules first (security.hq, 2026-11-26): with the bot installed and no rules
+  # it could push straight to main.
+  "study.builder|dev|main|Format, copies, tests and build"
+  # No check yet: sim.study's browser checks run on no pull request today. Name the
+  # check here when its workflow exists.
+  "sim.study|dev|main|"
   "demo-301|main|site|"
   "obot.agent|main|stable|"
-  "obot.roadmap|main||"
 )
+
+# Level 2, the floor.
+# repo | default branch | "settings" where auto-merge and delete-on-merge are also set
+FLOOR=(
+  # The hub: prep sessions commit to main directly under the standing grant (2026-09-11).
+  "obot.roadmap|main|settings"
+  # A fork of Gilead-Public/gsm.datasim; its releases are upstream's.
+  "gsm.datasim|dev|"
+  "ohm|main|"
+  "rainbow-hex|main|"
+  "ai-roundup|main|"
+  "cv|main|"
+  "jwildfire.github.io|main|"
+  "trampoline-battle|main|"
+  "stretcher-bearer|main|"
+  "princess-lady-drive|main|"
+  "angry-dudes|main|"
+  "magic-friends|main|"
+  "showlist|main|"
+  # gameon goes to the floor (@jwildfire, 2026-12-01). It has two rulesets of its own
+  # today: "dev: PR required" (pull request, 0 approvals) and "main: PR with one
+  # approval" (pull request, 1 approval, bypass for the admin role). The floor replaces
+  # both, so both are to be removed: after that a pull request is no longer required on
+  # dev or main there. apply adds the floor ruleset and removes nothing; until
+  # @jwildfire deletes the two, they stay in force and plan and check list them as
+  # leftovers.
+  "gameon|main|"
+)
+
+# The tag ruleset is written but not switched on: security.hq's view was asked for on
+# 2026-12-01 and is not in. With TAGS=off (the default) plan says so, apply writes no
+# tag ruleset and check does not ask for one. GITHUB_FLOWS_TAGS=on switches it on.
+TAGS=${GITHUB_FLOWS_TAGS:-off}
+
 OWNER=jwildfire
 MODE=${1:-check}; shift || true
 ONLY=("$@")
@@ -49,29 +102,38 @@ ONLY=("$@")
 need() { command -v "$1" >/dev/null || { echo "needs $1" >&2; exit 2; }; }
 need gh; need jq
 
+KNOWN=("${REPOS[@]%%|*}" "${FLOOR[@]%%|*}")
 # -F: a repository name is a name, not a pattern ("safety-viz" matched "safety.viz").
 wanted() { [ ${#ONLY[@]} -eq 0 ] || printf '%s\n' "${ONLY[@]}" | grep -qxF "$1"; }
-# A name that is not in the list above used to print nothing and exit 0, which reads as a pass.
+# A name that is in neither list used to print nothing and exit 0, which reads as a
+# pass. For plan and apply it is a mistake to stop on. For check it is a gap in the
+# standard, not an error in the command: it gets a line of its own and counts as drift.
+GAPS=()
 for name in ${ONLY[@]+"${ONLY[@]}"}; do
-  printf '%s\n' "${REPOS[@]%%|*}" | grep -qxF "$name" || { echo "unknown repository: $name (known: ${REPOS[*]%%|*})" >&2; exit 2; }
+  printf '%s\n' "${KNOWN[@]}" | grep -qxF "$name" && continue
+  [ "$MODE" = check ] && { GAPS+=("$name"); continue; }
+  echo "unknown repository: $name (known: ${KNOWN[*]})" >&2; exit 2
 done
 
 # ---------------------------------------------------------------- rule builders
 pr_rule() { # $1 approvals
   jq -cn --argjson n "$1" '{type:"pull_request",parameters:{required_approving_review_count:$n,dismiss_stale_reviews_on_push:($n>0),require_code_owner_review:false,require_last_push_approval:false,required_review_thread_resolution:false,allowed_merge_methods:["merge","squash","rebase"]}}'
 }
-checks_rule() { # $1 check name
-  jq -cn --arg c "$1" '{type:"required_status_checks",parameters:{strict_required_status_checks_policy:false,do_not_enforce_on_create:false,required_status_checks:[{context:$c}]}}'
+checks_rule() { # $1 check names, separated by ";"
+  jq -cn --arg c "$1" '{type:"required_status_checks",parameters:{strict_required_status_checks_policy:false,do_not_enforce_on_create:false,required_status_checks:($c|split(";")|map({context:.}))}}'
 }
 copilot_rule() { jq -cn '{type:"copilot_code_review",parameters:{review_on_push:true,review_draft_pull_requests:false}}'; }
 protect_rules() { jq -cn '[{type:"non_fast_forward"},{type:"deletion"}]'; }
+tag_body() { # release tags: no update, no deletion; creating one is not restricted
+  jq -cn '{name:"tags: release tags cannot be moved or deleted",target:"tag",enforcement:"active",bypass_actors:[],conditions:{ref_name:{include:["refs/tags/v*"],exclude:[]}},rules:[{type:"update"},{type:"deletion"}]}'
+}
 
 ruleset_body() { # $1 name, $2 branch, $3 rules-json-array
   jq -cn --arg name "$1" --arg ref "refs/heads/$2" --argjson rules "$3" \
     '{name:$name,target:"branch",enforcement:"active",bypass_actors:[],conditions:{ref_name:{include:[$ref],exclude:[]}},rules:$rules}'
 }
 
-integration_rules() { # $1 check
+integration_rules() { # $1 check names, ";" between them
   local rules; rules=$(jq -cn --argjson pr "$(pr_rule 0)" --argjson p "$(protect_rules)" '[$pr]+$p')
   [ -n "$1" ] && rules=$(jq -c --argjson c "$(checks_rule "$1")" '. + [$c]' <<<"$rules")
   echo "$rules"
@@ -162,40 +224,92 @@ ruleset_drift() { # $1 repo, $2 wanted body → "" or a phrase
   fi
 }
 
+# Leftovers: a branch ruleset this script does not write, and old-style protection on a
+# branch it rules. Nothing here removes one. One phrase each, "" when there is none.
+leftover_rulesets() { # $1 repo, then the names this script wants there
+  local repo=$1; shift
+  local list; list=$(api "repos/$OWNER/$repo/rulesets" 2>/dev/null) && jq -e 'type=="array"' <<<"$list" >/dev/null 2>&1 \
+    || { echo "could not list the rulesets; "; return; }
+  jq -r --args '.[] | select(.target=="branch") | select(.name as $n | ($ARGS.positional|index($n))==null) | "leftover ruleset \u0027\(.name)\u0027 (id \(.id)): remove it by hand; "' "$@" <<<"$list" | tr -d '\n'
+}
+old_protection() { # $1 repo, $2 branch
+  local b; b=$(api "repos/$OWNER/$1/branches/$2" 2>/dev/null) && jq -e '.protection|has("enabled")' <<<"$b" >/dev/null 2>&1 \
+    || { echo "could not read branch $2; "; return; }
+  [ "$(jq -r .protection.enabled <<<"$b")" = true ] && echo "old-style protection on $2: remove it by hand; "
+  return 0
+}
+
 # What plan prints after "now:". A ruleset that matches prints no line at all, so
 # this takes the text and not a pipe: sed has nothing to rewrite when nothing arrives.
 now() { local d="${1%; }"; echo "${d:-as wanted}"; }
 
 # ---------------------------------------------------------------- per repository
 drift=0
-for row in "${REPOS[@]}"; do
-  IFS='|' read -r repo integ release check <<<"$row"
-  wanted "$repo" || continue
-  hub=0; [ "$repo" = obot.roadmap ] && hub=1
-
-  if [ $hub = 1 ]; then
-    bodies=("$(ruleset_body "main: no force push, no deletion" main "$(protect_rules)")")
-  else
-    bodies=("$(ruleset_body "integration: checks and auto-merge" "$integ" "$(integration_rules "$check")")"
-            "$(ruleset_body "release: review required" "$release" "$(release_rules 1)")")
-  fi
+one() { # $1 repo, $2 kind (lane/floor), $3 settings (1/0), $4… the branches it rules; bodies in BODIES
+  local repo=$1 kind=$2 settings=$3; shift 3
+  local branches=("$@") names=() b d left=""
+  for b in "${BODIES[@]}"; do names+=("$(jq -r .name <<<"$b")"); done
+  # The tag ruleset is not a leftover whether or not it is switched on.
+  left="$(leftover_rulesets "$repo" "${names[@]}")"
+  for b in "${branches[@]}"; do left+="$(old_protection "$repo" "$b")"; done
 
   case $MODE in
     plan)
-      echo "== $repo"
-      echo "settings: allow_auto_merge=true delete_branch_on_merge=true  (now: $(now "$(settings_drift "$repo")"))"
-      for b in "${bodies[@]}"; do
+      echo "== $repo ($kind)"
+      if [ "$settings" = 1 ]; then
+        echo "settings: allow_auto_merge=true delete_branch_on_merge=true  (now: $(now "$(settings_drift "$repo")"))"
+      else
+        echo "settings: left as they are"
+      fi
+      for b in "${BODIES[@]}"; do
         echo "ruleset '$(jq -r .name <<<"$b")' on $(jq -r '.conditions.ref_name.include[0]' <<<"$b"): $(jq -r '[.rules[].type]|join(", ")' <<<"$b")  (now: $(now "$(ruleset_drift "$repo" "$b")"))"
-      done ;;
+        jq -r '.rules[] | select(.type=="required_status_checks") | .parameters.required_status_checks[] | "  required check: \(.context)"' <<<"$b"
+      done
+      if [ "$kind" = lane ]; then
+        b=$(tag_body)
+        if [ "$TAGS" = on ]; then
+          echo "ruleset '$(jq -r .name <<<"$b")' on refs/tags/v*: update, deletion  (now: $(now "$(ruleset_drift "$repo" "$b")"))"
+        else
+          echo "ruleset '$(jq -r .name <<<"$b")' on refs/tags/v*: not switched on, so apply will not write it (GITHUB_FLOWS_TAGS=on switches it on)"
+        fi
+      fi
+      [ -n "$left" ] && echo "not touched by apply: ${left%; }"
+      return 0 ;;
     apply)
       printf '%s: ' "$repo"
-      api -X PATCH "repos/$OWNER/$repo" -F allow_auto_merge=true -F delete_branch_on_merge=true >/dev/null && printf 'settings ok; '
-      for b in "${bodies[@]}"; do printf "ruleset '%s' %s; " "$(jq -r .name <<<"$b")" "$(upsert_ruleset "$repo" "$b")"; done
+      if [ "$settings" = 1 ]; then
+        api -X PATCH "repos/$OWNER/$repo" -F allow_auto_merge=true -F delete_branch_on_merge=true >/dev/null && printf 'settings ok; '
+      fi
+      for b in "${BODIES[@]}"; do printf "ruleset '%s' %s; " "$(jq -r .name <<<"$b")" "$(upsert_ruleset "$repo" "$b")"; done
+      if [ "$kind" = lane ] && [ "$TAGS" = on ]; then
+        b=$(tag_body); printf "ruleset '%s' %s; " "$(jq -r .name <<<"$b")" "$(upsert_ruleset "$repo" "$b")"
+      fi
+      [ -n "$left" ] && printf 'left in place: %s' "${left%; }"
       echo ;;
     check)
-      d="$(settings_drift "$repo")"; for b in "${bodies[@]}"; do d+="$(ruleset_drift "$repo" "$b")"; done
+      d=""; [ "$settings" = 1 ] && d="$(settings_drift "$repo")"
+      for b in "${BODIES[@]}"; do d+="$(ruleset_drift "$repo" "$b")"; done
+      if [ "$kind" = lane ] && [ "$TAGS" = on ]; then d+="$(ruleset_drift "$repo" "$(tag_body)")"; fi
+      d+="$left"
       if [ -z "$d" ]; then echo "$repo: matches"; else echo "$repo: drift — ${d%; }"; drift=1; fi ;;
     *) echo "usage: $0 plan|apply|check [repo…]" >&2; exit 2 ;;
   esac
+}
+
+for row in "${REPOS[@]}"; do
+  IFS='|' read -r repo integ release check <<<"$row"
+  wanted "$repo" || continue
+  BODIES=("$(ruleset_body "integration: checks and auto-merge" "$integ" "$(integration_rules "$check")")"
+          "$(ruleset_body "release: review required" "$release" "$(release_rules 1)")")
+  one "$repo" lane 1 "$integ" "$release"
+done
+for row in "${FLOOR[@]}"; do
+  IFS='|' read -r repo branch settings <<<"$row"
+  wanted "$repo" || continue
+  BODIES=("$(ruleset_body "$branch: no force push, no deletion" "$branch" "$(protect_rules)")")
+  one "$repo" floor "$([ "$settings" = settings ] && echo 1 || echo 0)" "$branch"
+done
+for name in ${GAPS[@]+"${GAPS[@]}"}; do
+  echo "$name: not in the standard — a gap: no level has been chosen for it"; drift=1
 done
 [ "$MODE" = check ] && exit $drift || exit 0
