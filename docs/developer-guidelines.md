@@ -199,14 +199,39 @@ This PR was drafted by Claude Code using <model>.
 
 ## Merging via rulesets
 
-Merging is GitHub's job. Each repository carries two branch rulesets, applied once by
-@jwildfire (they need repository admin):
+Merging is GitHub's job. The standard has two levels (agreed by @jwildfire on
+2026-12-01, after an audit of every repository). `scripts/github-flows.sh` holds the list
+of repositories at each level and the rules; @jwildfire applies them with it (they need
+repository admin), and `scripts/github-flows.sh check` says whether each still matches.
 
-- Integration branch: pull request required; the repository's CI check required where
-  one exists; auto-merge allowed; no force pushes or deletions. An increment PR opened
+Level 1, the release lane, is for every repository that publishes releases or that the
+agents build software in. It carries two branch rulesets:
+
+- Integration branch: pull request required; every CI check named for the repository
+  required; auto-merge allowed; no force pushes or deletions. An increment PR opened
   with auto-merge enabled lands when its checks are green.
 - Release branch: pull request required; one approving review required, from
-  @jwildfire; stale approvals dismissed on push; no force pushes or deletions.
+  @jwildfire; stale approvals dismissed on push; Copilot code review requested; no force
+  pushes or deletions.
+
+Level 2, the floor, is for sites, games, a fork and the hub: one ruleset on the default
+branch, no force pushes and no deletions, and nothing else. Work there lands as it did
+before.
+
+At both levels:
+
+- Nobody is on a ruleset's bypass list.
+- No other branch ruleset, and no old-style branch protection, is left on a branch the
+  standard rules. The script removes nothing: its `plan` and `check` name each leftover,
+  and @jwildfire deletes it.
+- A repository in neither list is a gap: `check` says so, and it has no level until
+  @jwildfire gives it one.
+
+On level 1 a tag ruleset keeps release tags (`v*`) from being moved or deleted; making a
+new tag is not restricted. A mistake in a release is never fixed by tagging again:
+publish the next patch version. Where a repository's site is served from a branch a
+workflow pushes to, the script can hold that branch to the floor as well; sim.study's
+`gh-pages` is the first.
 
 The command that creates a release-branch ruleset, run from a checkout of the repository
 by @jwildfire:
@@ -233,7 +258,7 @@ JSON
 ```
 
 The integration-branch ruleset is the same with `required_approving_review_count: 0`, a
-`required_status_checks` rule naming the CI check, and the ref set to the integration
+`required_status_checks` rule naming each CI check, and the ref set to the integration
 branch. obot.agent has no CI since v0.5.0; its `main` ruleset requires the pull request
 only. A repository with no ruleset is not on the lane; ask on the blocked issue before
 merging anything there. Never work around a ruleset.
