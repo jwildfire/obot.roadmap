@@ -216,7 +216,9 @@ agents build software in. It carries two branch rulesets:
 
 Level 2, the floor, is for sites, games, a fork and the hub: one ruleset on the default
 branch, no force pushes and no deletions, and nothing else. Work there lands as it did
-before.
+before. Where the bot works in a floor repository (gsm.datasim, the fork), a second
+ruleset requires a pull request on that branch, with no approval, and auto-merge is
+allowed, so nothing is pushed to it directly.
 
 At both levels:
 

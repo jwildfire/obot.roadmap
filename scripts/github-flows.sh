@@ -32,6 +32,10 @@
 #     one ruleset           no force push and no deletion on the default branch, and
 #                           nothing else. Settings are left as they are, except on the
 #                           hub, which takes bot pull requests with auto-merge
+#     where the bot works   a row marked "pr" adds a second ruleset, pull request
+#                           required (0 approvals), and allows auto-merge, so the bot's
+#                           pull requests merge by themselves and nothing is pushed
+#                           straight to the branch
 #   Every ruleset           nobody may bypass it: the bypass list is empty
 #   Leftovers               no other branch ruleset, and no old-style branch protection
 #                           on a branch this script rules. This script never removes
@@ -68,12 +72,17 @@ REPOS=(
 )
 
 # Level 2, the floor.
-# repo | default branch | "settings" where auto-merge and delete-on-merge are also set
+# repo | default branch | "settings" where auto-merge and delete-on-merge are also set,
+# or "pr" where a pull request is required and auto-merge is allowed
 FLOOR=(
   # The hub: prep sessions commit to main directly under the standing grant (2026-09-11).
   "obot.roadmap|main|settings"
-  # A fork of Gilead-Public/gsm.datasim; its releases are upstream's.
-  "gsm.datasim|dev|"
+  # A fork of Gilead-Public/gsm.datasim; its releases are upstream's. The bot is
+  # installed there (@jwildfire, 2026-12-01), so a pull request is required on dev: no
+  # required check, because the fork has no workflows; no release or tag ruleset,
+  # because it has no release branch. Delete-on-merge is left off: its work branches
+  # are long-lived, and study.builder's copy of the simulator names one of them.
+  "gsm.datasim|dev|pr"
   "ohm|main|"
   "rainbow-hex|main|"
   "ai-roundup|main|"
@@ -203,14 +212,14 @@ upsert_ruleset() { # $1 repo, $2 body → prints ok / ok-without-copilot / error
   echo "error: ${out//$'\n'/ }"
 }
 
-settings_drift() { # $1 repo → "" or a phrase
+settings_drift() { # $1 repo, $2 "auto" to ask for auto-merge only → "" or a phrase
   # A failed read has neither setting in it, and used to be reported as both being off.
   local s; s=$(api "repos/$OWNER/$1" --jq '{a:.allow_auto_merge,d:.delete_branch_on_merge}') \
     && jq -e '(.a|type)=="boolean" and (.d|type)=="boolean"' <<<"$s" >/dev/null 2>&1 \
     || { echo "could not read the settings; "; return; }
   local out=""
   [ "$(jq -r .a <<<"$s")" = true ] || out+="auto-merge off; "
-  [ "$(jq -r .d <<<"$s")" = true ] || out+="delete-branch-on-merge off; "
+  [ "${2:-both}" = auto ] || [ "$(jq -r .d <<<"$s")" = true ] || out+="delete-branch-on-merge off; "
   echo "$out"
 }
 ruleset_drift() { # $1 repo, $2 wanted body → "" or a phrase
@@ -251,7 +260,7 @@ now() { local d="${1%; }"; echo "${d:-as wanted}"; }
 
 # ---------------------------------------------------------------- per repository
 drift=0
-one() { # $1 repo, $2 kind (lane/floor), $3 settings (1/0), $4… the branches it rules; bodies in BODIES
+one() { # $1 repo, $2 kind (lane/floor), $3 settings (both/auto/none), $4… the branches it rules; bodies in BODIES
   local repo=$1 kind=$2 settings=$3; shift 3
   local branches=("$@") names=() b d left=""
   for b in "${BODIES[@]}"; do names+=("$(jq -r .name <<<"$b")"); done
@@ -262,11 +271,11 @@ one() { # $1 repo, $2 kind (lane/floor), $3 settings (1/0), $4… the branches i
   case $MODE in
     plan)
       echo "== $repo ($kind)"
-      if [ "$settings" = 1 ]; then
-        echo "settings: allow_auto_merge=true delete_branch_on_merge=true  (now: $(now "$(settings_drift "$repo")"))"
-      else
-        echo "settings: left as they are"
-      fi
+      case $settings in
+        both) echo "settings: allow_auto_merge=true delete_branch_on_merge=true  (now: $(now "$(settings_drift "$repo")"))" ;;
+        auto) echo "settings: allow_auto_merge=true, delete_branch_on_merge left as it is  (now: $(now "$(settings_drift "$repo" auto)"))" ;;
+        *)    echo "settings: left as they are" ;;
+      esac
       for b in "${BODIES[@]}"; do
         echo "ruleset '$(jq -r .name <<<"$b")' on $(jq -r '.conditions.ref_name.include[0]' <<<"$b"): $(jq -r '[.rules[].type]|join(", ")' <<<"$b")  (now: $(now "$(ruleset_drift "$repo" "$b")"))"
         jq -r '.rules[] | select(.type=="required_status_checks") | .parameters.required_status_checks[] | "  required check: \(.context)"' <<<"$b"
@@ -283,9 +292,10 @@ one() { # $1 repo, $2 kind (lane/floor), $3 settings (1/0), $4… the branches i
       return 0 ;;
     apply)
       printf '%s: ' "$repo"
-      if [ "$settings" = 1 ]; then
-        api -X PATCH "repos/$OWNER/$repo" -F allow_auto_merge=true -F delete_branch_on_merge=true >/dev/null && printf 'settings ok; '
-      fi
+      case $settings in
+        both) api -X PATCH "repos/$OWNER/$repo" -F allow_auto_merge=true -F delete_branch_on_merge=true >/dev/null && printf 'settings ok; ' ;;
+        auto) api -X PATCH "repos/$OWNER/$repo" -F allow_auto_merge=true >/dev/null && printf 'settings ok; ' ;;
+      esac
       for b in "${BODIES[@]}"; do printf "ruleset '%s' %s; " "$(jq -r .name <<<"$b")" "$(upsert_ruleset "$repo" "$b")"; done
       if [ "$kind" = lane ] && [ "$TAGS" = on ]; then
         b=$(tag_body); printf "ruleset '%s' %s; " "$(jq -r .name <<<"$b")" "$(upsert_ruleset "$repo" "$b")"
@@ -293,7 +303,11 @@ one() { # $1 repo, $2 kind (lane/floor), $3 settings (1/0), $4… the branches i
       [ -n "$left" ] && printf 'left in place: %s' "${left%; }"
       echo ;;
     check)
-      d=""; [ "$settings" = 1 ] && d="$(settings_drift "$repo")"
+      d=""
+      case $settings in
+        both) d="$(settings_drift "$repo")" ;;
+        auto) d="$(settings_drift "$repo" auto)" ;;
+      esac
       for b in "${BODIES[@]}"; do d+="$(ruleset_drift "$repo" "$b")"; done
       if [ "$kind" = lane ] && [ "$TAGS" = on ]; then d+="$(ruleset_drift "$repo" "$(tag_body)")"; fi
       d+="$left"
@@ -309,16 +323,21 @@ for row in "${REPOS[@]}"; do
           "$(ruleset_body "release: review required" "$release" "$(release_rules 1)")")
   if [ -n "$site" ]; then
     BODIES+=("$(ruleset_body "$site: no force push, no deletion" "$site" "$(protect_rules)")")
-    one "$repo" lane 1 "$integ" "$release" "$site"
+    one "$repo" lane both "$integ" "$release" "$site"
   else
-    one "$repo" lane 1 "$integ" "$release"
+    one "$repo" lane both "$integ" "$release"
   fi
 done
 for row in "${FLOOR[@]}"; do
   IFS='|' read -r repo branch settings <<<"$row"
   wanted "$repo" || continue
   BODIES=("$(ruleset_body "$branch: no force push, no deletion" "$branch" "$(protect_rules)")")
-  one "$repo" floor "$([ "$settings" = settings ] && echo 1 || echo 0)" "$branch"
+  case $settings in
+    settings) one "$repo" floor both "$branch" ;;
+    pr) BODIES+=("$(ruleset_body "$branch: pull request required" "$branch" "$(jq -cn --argjson pr "$(pr_rule 0)" '[$pr]')")")
+        one "$repo" floor auto "$branch" ;;
+    *)  one "$repo" floor none "$branch" ;;
+  esac
 done
 for name in ${GAPS[@]+"${GAPS[@]}"}; do
   echo "$name: not in the standard — a gap: no level has been chosen for it"; drift=1

@@ -13,6 +13,7 @@ So far: @jwildfire approves a release candidate on GitHub or in the session's ap
 
 - **obot.roadmap is licensed under the Apache License 2.0,** the licence the other obot repositories carry. The repository has a LICENSE file and the README says so.
 - **One standard for branch rules, at two levels.** `scripts/github-flows.sh` now lists every repository: the release lane (study.builder and sim.study join it) and a floor of no force push and no deletion for sites, games and a fork. It requires several checks where a repository has them, keeps release tags from being moved or deleted, and its `plan` and `check` name leftover rulesets and old-style protection for @jwildfire to remove. The developer guidelines say so. [#459](https://github.com/jwildfire/obot.roadmap/issues/459)
+- **gsm.datasim requires a pull request.** The bot is installed on the fork now, so `scripts/github-flows.sh` asks for a pull request on its `dev` branch, with no approval, and allows auto-merge there. [#461](https://github.com/jwildfire/obot.roadmap/issues/461)
 
 # obot.roadmap v0.5 — local sessions and the tracker
 
