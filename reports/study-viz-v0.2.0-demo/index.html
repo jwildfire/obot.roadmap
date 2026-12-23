@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>study.viz v0.2.0 — annotated demo</title>
+<meta name="description" content="What study.viz v0.2.0 adds, as a release candidate: adverse event rates that count everyone enrolled, twelve site metrics, SDTM and ADaM by pharmaverse, three more ready-made studies, and a link picture.">
+<style>
+:root{
+  --paper:#faf7f0; --panel:#fffdf9; --ink:#17191c; --ink2:#454a51; --mute:#737882;
+  --rule:#e2dccf; --rule2:#c8bfa9;
+  --blue:#2f6fa8;        /* interactive: links, steps */
+  --bronze:#6c3270;      /* accent: the demo app's plum */
+  --ask:#a8640c; --askbg:#fff6e6;
+  --bad:#a23b3b; --badbg:#fff3f0;
+  --display:"Avenir Next","Avenir","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(47,111,168,.32);overflow-wrap:anywhere}
+a:hover{border-bottom-color:var(--blue)}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:2px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.018em;line-height:1.15;margin:0}
+code,.mono{font-family:var(--mono);font-size:.92em}
+code{overflow-wrap:anywhere}
+p{margin:0}
+
+/* ---------- masthead ---------- */
+.mast{padding:52px 0 26px}
+.eyebrow{font:600 11px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dot{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--rule2);vertical-align:middle}
+h1{font-size:clamp(30px,5vw,46px);margin:14px 0 0}
+h1 .v{color:var(--bronze)}
+.lede{max-width:66ch;margin:14px 0 0;font-size:17.5px;color:var(--ink2)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin:18px 0 0;font:500 12.5px/1.5 var(--mono);color:var(--mute)}
+
+/* ---------- callouts ---------- */
+.note{margin:22px 0 0;padding:16px 20px 18px;border:1px solid var(--rule);border-left:3px solid var(--bronze);border-radius:5px;background:var(--panel);font-size:15px;color:var(--ink2)}
+.note>.lbl{margin-bottom:10px}
+.note ol,.note ul{margin:0;padding-left:20px}
+.note li+li{margin-top:7px}
+.note p+p,.note p+ul,.note ul+p,.note ol+p,.note p+ol{margin-top:9px}
+.ask{border-left-color:var(--ask);background:var(--askbg);border-color:#ecd9b4;border-left-color:var(--ask)}
+.ask h3{font-size:17px;margin:20px 0 0;color:var(--ink)}
+.ask h3:first-of-type{margin-top:16px}
+.lbl{font:600 10.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.ask>.lbl{color:var(--ask)}
+.list{margin:14px 0 0;padding-left:20px;max-width:76ch;font-size:15.5px;color:var(--ink2)}
+.list li+li{margin-top:7px}
+
+/* ---------- steps to try ---------- */
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:12px}
+.steps li{counter-increment:s;position:relative;padding-left:34px}
+.steps li+li{margin-top:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;border:1px solid var(--blue);color:var(--blue);display:grid;place-items:center;font:600 11.5px/1 var(--mono)}
+.steps .do{display:block;color:var(--ink)}
+.steps .see{display:block;color:var(--ink2);font-size:14.5px}
+
+/* ---------- contents ---------- */
+.toc{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:30px 0 0;display:grid;grid-template-columns:repeat(4,1fr)}
+.toc a{display:block;padding:14px 16px 16px;border:0;border-left:1px solid var(--rule);border-top:1px solid var(--rule)}
+.toc a:nth-child(-n+4){border-top:0}
+.toc a:nth-child(4n+1){border-left:0}
+.toc a:hover{background:var(--panel)}
+.toc .ref{font:600 11px/1 var(--mono);color:var(--bronze);letter-spacing:.04em}
+.toc .t{display:block;margin-top:7px;font-family:var(--display);font-weight:600;font-size:15px;color:var(--ink);line-height:1.25}
+.toc .s{display:block;margin-top:5px;font-size:12.5px;color:var(--mute);line-height:1.4}
+
+/* ---------- sections ---------- */
+.cut{position:relative;margin:64px 0 0;height:0;border-top:1px dashed var(--rule2)}
+.cut span{position:absolute;top:-9px;left:0;background:var(--paper);padding-right:14px;font:600 12px/1 var(--mono);color:var(--bronze);letter-spacing:.06em}
+.cut span em{font-style:normal;color:var(--mute)}
+section{padding-top:26px}
+.hd{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+h2{font-size:clamp(22px,3vw,29px)}
+.what{max-width:70ch;margin:12px 0 0;font-size:17px;color:var(--ink2)}
+.src{margin:10px 0 0;font-size:13.5px;color:var(--mute);max-width:86ch}
+.src .dot{margin:0 6px}
+h3{font-size:19px;margin:42px 0 0}
+h3+.what{margin-top:8px;font-size:15.5px}
+
+/* ---------- figures ---------- */
+figure{margin:20px 0 0;position:relative}
+a.frame{position:relative;display:block;border:1px solid var(--rule);border-radius:5px;overflow:hidden;background:var(--panel);line-height:0}
+a.frame:hover{border-color:var(--rule2)}
+.frame img{display:block;width:100%;height:auto}
+.mk{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:var(--bronze);color:#fff;font:700 12px/22px var(--mono);text-align:center;box-shadow:0 0 0 2px #fff,0 1px 5px rgba(0,0,0,.4)}
+.mk.sm{width:16px;height:16px;font-size:9.5px;line-height:16px;box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(0,0,0,.4)}
+.cap{margin:12px 0 0;font-size:14.5px;color:var(--ink2);max-width:80ch}
+.legend{list-style:none;counter-reset:l;margin:12px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;font-size:14.5px;color:var(--ink2)}
+.legend li{counter-increment:l;position:relative;padding-left:30px}
+.legend li::before{content:counter(l);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--bronze);color:#fff;font:700 11px/20px var(--mono);text-align:center}
+.swap>input{position:absolute;opacity:0;pointer-events:none}
+.switch{display:inline-flex;border:1px solid var(--rule2);border-radius:999px;overflow:hidden;margin:0 0 10px;background:var(--panel)}
+.switch label{padding:8px 15px;font:600 12px/1 var(--mono);letter-spacing:.04em;color:var(--mute);cursor:pointer;user-select:none}
+.swap>input:nth-of-type(1):checked~.switch label:nth-of-type(1),
+.swap>input:nth-of-type(2):checked~.switch label:nth-of-type(2){background:var(--bronze);color:#fff}
+.swap>input:focus-visible~.switch{outline:2px solid var(--blue);outline-offset:2px}
+.swap>input:nth-of-type(1):checked~.frames .after,
+.swap>input:nth-of-type(2):checked~.frames .before,
+.swap>input:nth-of-type(1):checked~figcaption .is-after,
+.swap>input:nth-of-type(2):checked~figcaption .is-before{display:none}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,300px));gap:24px;margin-top:20px;align-items:start}
+.phones figure{margin:0}
+.states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;margin-top:20px;align-items:start}
+.states figure{margin:0}
+.states .cap{margin-top:8px}
+.states .lbl{margin:0 0 6px}
+.states .legend,.phones .legend{grid-template-columns:1fr}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 24px;margin-top:20px;align-items:start}
+.views figure{margin:0}
+.views .cap{margin-top:8px;font-size:13.5px}
+.views .lbl{margin:0 0 6px}
+.phones .lbl{margin:0 0 6px}
+.phones .legend{grid-template-columns:1fr}
+/* a button of the app's, inside a quoted sentence */
+.key{display:inline-block;padding:0 7px;margin:0 1px;border:1px solid var(--rule2);border-radius:999px;background:var(--panel);font:600 10.5px/1.7 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;vertical-align:.08em}
+/* a colour read from the app */
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:-.02em;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+h4{font:600 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:20px 0 0}
+h4:first-child{margin-top:0}
+.words{margin:8px 0 0;display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:7px 18px}
+.words dt{font-size:13.5px;color:var(--mute);padding-top:1px}
+.words dd{margin:0;color:var(--ink)}
+.try{border-left-color:var(--blue)}
+.key3 ul{list-style:none;padding-left:0}
+.rulings{margin:0;padding:0;list-style:none;counter-reset:r}
+.rulings>li{counter-increment:r;position:relative;padding-left:38px}
+.rulings>li+li{margin-top:20px}
+.rulings>li::before{content:counter(r);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--ask);color:#fff;display:grid;place-items:center;font:700 12px/1 var(--mono)}
+.rulings h3,.ask .rulings h3:first-of-type{font-size:17px;margin:0 0 6px;color:var(--ink)}
+.rulings ul{margin:0;padding-left:18px}
+
+/* ---------- closing ---------- */
+.close{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.close h3{margin-top:0}
+.close ul{margin:12px 0 0;padding-left:18px;font-size:14.5px;color:var(--ink2)}
+.close li+li{margin-top:6px}
+footer{margin:64px 0 0;border-top:1px solid var(--rule);padding:22px 0 60px;font-size:13.5px;color:var(--mute)}
+footer a{color:var(--mute);border-bottom-color:var(--rule2)}
+footer hr{border:0;border-top:1px solid var(--rule);margin:18px 0 14px}
+
+@media (max-width:900px){
+  .toc{grid-template-columns:1fr 1fr}
+  .toc a:nth-child(-n+4){border-top:1px solid var(--rule)}
+  .toc a:nth-child(-n+2){border-top:0}
+  .toc a:nth-child(4n+1){border-left:1px solid var(--rule)}
+  .toc a:nth-child(2n+1){border-left:0}
+  .close{grid-template-columns:1fr;gap:26px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .mast{padding-top:34px}
+  .toc{grid-template-columns:1fr}
+  .toc a,.toc a:nth-child(-n+4),.toc a:nth-child(4n+1){border-left:0;border-top:1px solid var(--rule)}
+  .toc a:first-child{border-top:0}
+  .legend{grid-template-columns:1fr}
+  .states{grid-template-columns:1fr}
+  .views{grid-template-columns:1fr}
+  .words{grid-template-columns:1fr;gap:2px 0}
+  .words dd{margin-bottom:10px}
+  .rulings>li{padding-left:32px}
+  .mk{width:16px;height:16px;font-size:9.5px;line-height:16px;box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(0,0,0,.4)}
+  .note{padding:14px 15px 16px}
+}
+
+
+/* ---------- v1.11.3: the listing's columns ---------- */
+.cols{margin:0;padding:12px 14px 12px 34px;border:1px solid var(--rule);border-radius:5px;background:var(--panel);font-size:14px;color:var(--ink)}
+.cols li+li{margin-top:2px}
+.narrow{max-width:760px}
+
+/* ---------- v1.11.3: before and after, side by side; stacked on a phone ---------- */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px;margin-top:20px;align-items:start}
+.pair figure{margin:0}
+.pair .lbl{margin:0 0 6px}
+.pair .lbl.now{color:var(--bronze)}
+.pair .legend{grid-template-columns:1fr}
+.pair+.cap{margin-top:10px}
+.pair~.pair{margin-top:28px}
+@media (max-width:640px){
+  .pair{grid-template-columns:1fr}
+}
+/* a long chip in a step wraps rather than widening the page at 390px */
+.steps .key{white-space:normal}
+.lbl{overflow-wrap:anywhere}
+
+/* ---------- v1.12.0: a single still, a decided-in-the-build callout, a reads table ---------- */
+.solo{max-width:760px;margin-top:22px}
+.solo .lbl{margin:0 0 6px}
+.solo .lbl.now{color:var(--bronze)}
+.solo .legend{grid-template-columns:1fr}
+.decided{border-left-color:var(--ask);background:var(--askbg);border-color:#ecd9b4;border-left-color:var(--ask)}
+.decided>.lbl{color:var(--ask)}
+.found{border-left-color:var(--bad);background:var(--badbg);border-color:#efd0c8;border-left-color:var(--bad)}
+.found>.lbl{color:var(--bad)}
+.reads{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px;color:var(--ink2)}
+.reads th,.reads td{text-align:left;vertical-align:top;padding:8px 10px;border-top:1px solid var(--rule)}
+.reads th{font:600 10.5px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border-top:0}
+.reads td:first-child{color:var(--ink)}
+.reads td{overflow-wrap:anywhere}
+.list.cites{font-size:14px}
+@media (max-width:640px){
+  .reads,.reads tbody,.reads tr,.reads td{display:block;width:100%}
+  .reads thead{display:none}
+  .reads tr{border-top:1px solid var(--rule);padding:8px 0}
+  .reads td{border:0;padding:2px 0}
+  .reads td[data-h]::before{content:attr(data-h) ": ";font:600 10.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+}
+
+/* ---------- v1.13.0: PNG stills at their own size, a status word, a wide table ---------- */
+/* A still narrower than the column is shown at its own size, not stretched. */
+figure.own{max-width:var(--w,760px)}
+.solo.wide{max-width:none}
+.views .lbl.now,.solo .lbl.now{color:var(--bronze)}
+#status-word{color:var(--bronze)}
+.reads.fit{table-layout:auto}
+.reads td.num,.reads th.num{text-align:right;white-space:nowrap}
+.toc a:nth-child(n+5){border-top:1px solid var(--rule)}
+.mast .note:first-of-type{margin-top:26px}
+.missing{display:grid;place-items:center;min-height:180px;padding:18px;border:1px dashed var(--rule2);border-radius:5px;background:var(--panel);color:var(--mute);font:500 13px/1.5 var(--mono);text-align:center}
+@media (max-width:640px){
+  .reads td.num{text-align:left}
+}
+
+/* ---------- study.viz v0.2.0: an illustration of a link in a chat, labeled as one ---------- */
+.illus{max-width:460px;margin-top:20px;padding:14px;border:1px dashed var(--rule2);border-radius:8px;background:#fff}
+.illus .lbl{color:var(--ask)}
+.illus .bubble{border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--panel)}
+.illus .bubble img{display:block;width:100%;height:auto}
+.illus .bubble .meta{padding:10px 12px 12px;font-size:13.5px;line-height:1.45;color:var(--ink2)}
+.illus .bubble .meta strong{display:block;color:var(--ink);font-size:14.5px}
+.illus .bubble .meta .host{display:block;font:500 11.5px/1.4 var(--mono);color:var(--mute);margin-bottom:2px}
+.illus .say{font-size:14px;color:var(--ink);margin:0 0 10px;overflow-wrap:anywhere}
+
+/* keep counts and tag names whole */
+.reads td[data-h="Rows"], .reads td:first-child code { white-space: nowrap; }
+
+</style>
+</head><body>
+<div class="wrap">
+
+<header class="mast">
+  <div class="eyebrow"><span>study.viz</span><span class="dot"></span><span>v0.2.0</span><span class="dot"></span><span id="status-word">Release candidate</span><span class="dot"></span><span>Annotated demo</span></div>
+  <h1>study.viz <span class="v">v0.2.0</span>: what the second release adds</h1>
+  <p class="lede">study.viz is a web app for reviewing a clinical study in the browser, in safety.viz’s charts. Its second release fixes adverse event rates on simulated studies, runs all twelve site metrics, builds SDTM and ADaM with pharmaverse packages when asked, and adds three ready-made studies. This page shows each change in the app itself.</p>
+  <div class="facts"><span>Captured December 22, 2026</span><span>the dev site, dev at ffd327cb</span><span>45 of 45 checks held</span><span>Chromium 149.0.7827.55</span></div>
+
+  <div class="note">
+    <div class="lbl">Where it stands</div>
+    <ul>
+      <li id="rc-links">study.viz v0.2.0 is a release candidate. It is not released until @jwildfire approves it. The stills on this page are of the dev site the candidate is cut from; the “before” stills are of the released site, v0.1.0.</li>
+      <li>Until the release, the new app is at <a href="https://jwildfire.github.io/study.viz/dev/">jwildfire.github.io/study.viz/dev/</a>. After it, at <a href="https://jwildfire.github.io/study.viz/">jwildfire.github.io/study.viz</a>.</li>
+      <li>The footer of the dev site read “study.viz 0.2.0 · safety.viz 1.14.0” when captured. The page reads it, and no check depends on it.</li>
+      <li>Every study on this page is either public data or simulated. No real participant appears.</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <div class="lbl">In short</div>
+    <ul>
+      <li>Adverse event rates on a simulated study count everyone enrolled. On PILOT-PROTOCOL the Adverse Event Explorer’s total went from 64 to 81 (<a href="https://github.com/jwildfire/study.viz/issues/60">study.viz #60</a>).</li>
+      <li>The RBQM tab lists 12 site metrics, up from 8. The four new ones measure data quality. On the new monitoring study all 12 run (<a href="https://github.com/jwildfire/study.viz/issues/62">study.viz #62</a>, <a href="https://github.com/jwildfire/study.viz/issues/61">study.viz #61</a>).</li>
+      <li>Build a study can add SDTM and ADaM tables made by the pharmaverse packages sdtm.oak and admiral. Both are off unless you press them (<a href="https://github.com/jwildfire/study.viz/issues/61">study.viz #61</a>).</li>
+      <li>The study chip lists 6 ready-made simulated studies, up from 3: OUTLIERS-P2, LARGE-P3 and PILOT-MONITORING are new (<a href="https://github.com/jwildfire/study.viz/issues/56">study.viz #56</a>, <a href="https://github.com/jwildfire/study.viz/issues/61">study.viz #61</a>).</li>
+      <li>A link to the site shows a picture, and the header has a GitHub icon (<a href="https://github.com/jwildfire/study.viz/issues/70">study.viz #70</a>, <a href="https://github.com/jwildfire/study.viz/issues/68">study.viz #68</a>).</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <div class="lbl">What to look at first</div>
+    <ol>
+      <li>Open <a href="https://jwildfire.github.io/study.viz/">jwildfire.github.io/study.viz</a>, choose <span class="key">PILOT-PROTOCOL</span> from the study chip, and open the Adverse Event Explorer. The total reads N=81.</li>
+      <li>Choose <span class="key">PILOT-MONITORING</span>, open the <span class="key">RBQM</span> tab and press <span class="key">Start R</span>. Allow a few minutes.</li>
+    </ol>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <a href="#ae"><span class="ref">01</span><span class="t">Adverse event rates</span><span class="s">Everyone enrolled is counted</span></a>
+  <a href="#rbqm"><span class="ref">02</span><span class="t">Twelve site metrics</span><span class="s">And a study to run them on</span></a>
+  <a href="#pharmaverse"><span class="ref">03</span><span class="t">SDTM and ADaM</span><span class="s">By sdtm.oak and admiral</span></a>
+  <a href="#studies"><span class="ref">04</span><span class="t">More ready-made studies</span><span class="s">Six in the chip</span></a>
+  <a href="#share"><span class="ref">05</span><span class="t">A link shows a picture</span><span class="s">The share tags and share.png</span></a>
+  <a href="#github"><span class="ref">06</span><span class="t">A GitHub icon</span><span class="s">At the right of the header</span></a>
+  <a href="#held"><span class="ref">07</span><span class="t">What it carries</span><span class="s">study.builder and the charts</span></a>
+  <a href="#limits"><span class="ref">08</span><span class="t">Limits</span><span class="s">Unchanged, and not checked</span></a>
+</nav>
+
+<div class="cut"><span>01 <em>/ adverse event rates</em></span></div>
+<section id="ae">
+  <div class="hd"><h2>Adverse event rates count everyone enrolled</h2></div>
+  <p class="what">On a simulated study, the Adverse Event Explorer and Adverse Event Timelines left out participants who had no adverse event, so the explorer’s rates were too high. Now both count every participant in the subject-level file.</p>
+  <div class="pair">
+<figure><div class="lbl">Before: v0.1.0, released</div><a class="frame" href="media/before-ae-explorer.png"><img src="media/before-ae-explorer.png" width="1068" height="817" alt="The Adverse Event Explorer on PILOT-PROTOCOL in the released app: total N=64, Any adverse event 100, 100, 100, 100." loading="lazy"></a><p class="cap">Total N=64. “Any adverse event” reads 100%: only those with an event were counted.</p></figure>
+<figure><div class="lbl now">Now: the dev site</div><a class="frame" href="media/dev-ae-explorer.png"><img src="media/dev-ae-explorer.png" width="1068" height="817" alt="The Adverse Event Explorer on PILOT-PROTOCOL on the dev site: total N=81, groups PLACEBO N=33, XANOMELINE HIGH DOSE N=27, XANOMELINE LOW DOSE N=21, Any adverse event 81.8, 74.1, 81, 79." loading="lazy"></a><p class="cap">Total N=81: placebo 33, xanomeline high dose 27, xanomeline low dose 21. “Any adverse event” reads 79%.</p></figure>
+</div>
+  <ul class="list"><li>PILOT-PROTOCOL’s Overview tab counts 81 participants enrolled. The explorer’s total now matches it.</li><li>Adverse Event Timelines now reads “64 of 81 participant ID(s) shown (79.0%)”. Before, it read “64 of 64 participant ID(s) shown (100.0%)”.</li><li>Under the timelines the chart also says “17 records without [ AETERM ] removed.”: these are the enrolled participants with no adverse event, so they have no line to draw.</li><li>The release notes say the demo studies are unchanged. This page did not compare them.</li></ul>
+  <div class="note try"><div class="lbl">Try it</div><ol class="steps"><li><span class="do">Open <a href="https://jwildfire.github.io/study.viz/">jwildfire.github.io/study.viz</a>. Press the study chip and choose <span class="key">PILOT-PROTOCOL</span>.</span><span class="see">The chip names the study.</span></li><li><span class="do">Open the <span class="key">Adverse events</span> tab and choose <span class="key">Adverse Event Explorer</span>.</span><span class="see">The column heads read TOTAL (N=81).</span></li><li><span class="do">Choose <span class="key">Adverse Event Timelines</span>.</span><span class="see">“64 of 81 participant ID(s) shown (79.0%)”.</span></li></ol><p class="cap">Until the release, these steps work at <a href="https://jwildfire.github.io/study.viz/dev/">the dev site</a>; the released address still shows v0.1.0.</p></div>
+  <p class="src"><a href="https://github.com/jwildfire/study.viz/issues/60">study.viz #60</a></p>
+</section>
+
+<div class="cut"><span>02 <em>/ twelve site metrics</em></span></div>
+<section id="rbqm">
+  <div class="hd"><h2>The RBQM tab runs twelve site metrics</h2></div>
+  <p class="what">The RBQM tab lists the 12 site metrics that gsm’s guide documents. Four are new, and measure data quality: query rate, delayed query resolution rate, delayed data entry rate, data change rate. They need the query, data entry and data change tables, which the new ready-made study PILOT-MONITORING carries.</p>
+  <figure class="solo wide" style="--w:1400px"><div class="lbl now">PILOT-MONITORING, after Start R: 12 OF 12</div><a class="frame" href="media/dev-rbqm-monitoring.png"><img src="media/dev-rbqm-monitoring.png" width="1400" height="700" alt="The RBQM tab on PILOT-MONITORING after R ran: the tab reads RBQM 12 OF 12, with sub-tabs AE, SAE, PD, IPD, LB, SDSC, TDSC, QRY, OQRY, ODAT, CDAT, SF, and a site overview table." loading="lazy"></a></figure>
+<p class="cap">“R ran 12 of 12 metrics on the 12 loaded files in 6.5 seconds.” From pressing <span class="key">Start R</span> to the result took 34 seconds on this capture, including starting R.</p>
+  <table class="reads">
+    <thead><tr><th>New metric</th><th>Its tab</th><th>On PILOT-MONITORING</th></tr></thead>
+    <tbody>
+      <tr><td>Query Rate</td><td data-h="Tab">QRY</td><td data-h="Ran">Ran</td></tr>
+      <tr><td>Delayed Query Resolution Rate</td><td data-h="Tab">OQRY</td><td data-h="Ran">Ran</td></tr>
+      <tr><td>Delayed Data Entry Rate</td><td data-h="Tab">ODAT</td><td data-h="Ran">Ran</td></tr>
+      <tr><td>Data Change Rate</td><td data-h="Tab">CDAT</td><td data-h="Ran">Ran</td></tr>
+    </tbody>
+  </table>
+  <figure class="solo wide" style="--w:1400px"><div class="lbl now">PILOT-MONITORING, Query Rate</div><a class="frame" href="media/dev-rbqm-qry.png"><img src="media/dev-rbqm-qry.png" width="1400" height="600" alt="The Query Rate view of the RBQM tab on PILOT-MONITORING, with a chart of each site’s query rate." loading="lazy"></a></figure>
+<p class="cap">The Query Rate view, one of the four new ones.</p>
+  <h3>On a study without those tables</h3>
+  <p class="what">On the Pilot study, R runs the 3 metrics its files support. Each of the others says which file it needs.</p>
+  <figure class="solo wide" style="--w:1400px"><div class="lbl now">Pilot study: 3 OF 12</div><a class="frame" href="media/dev-rbqm-pilot-qry.png"><img src="media/dev-rbqm-pilot-qry.png" width="1400" height="242" alt="The RBQM tab on the Pilot study, Query Rate chosen: Query Rate QRY, did not run Query Rate needs Raw_QUERY.csv and Raw_DATACHG.csv, which are not loaded. Change the data on the Overview tab." loading="lazy"></a></figure>
+<p class="cap">“R ran 3 of 12 metrics on the Pilot study in 2.9 seconds.” The Query Rate view reads “Query Rate needs Raw_QUERY.csv and Raw_DATACHG.csv, which are not loaded.”</p>
+  <ul class="list"><li>Query Rate: “Query Rate needs Raw_QUERY.csv and Raw_DATACHG.csv, which are not loaded.”</li><li>Delayed Query Resolution Rate: “Delayed Query Resolution Rate needs Raw_QUERY.csv, which is not loaded.”</li><li>Delayed Data Entry Rate: “Delayed Data Entry Rate needs Raw_DATAENT.csv, which is not loaded.”</li><li>Data Change Rate: “Data Change Rate needs Raw_DATACHG.csv, which is not loaded.”</li><li>Before R starts, the tab says how many metrics a study supports. The Pilot study: “The loaded study supports 3 of 12 metrics. Change the data on the Overview tab.” The released v0.1.0 app says “The loaded study supports 3 of 8 metrics. Change the data on the Overview tab.” PILOT-MONITORING: “The loaded files support 12 of 12 metrics. Change the data on the Overview tab.”</li></ul>
+  <div class="note try"><div class="lbl">Try it</div><ol class="steps"><li><span class="do">Open <a href="https://jwildfire.github.io/study.viz/">jwildfire.github.io/study.viz</a>. Press the study chip and choose <span class="key">PILOT-MONITORING</span>.</span><span class="see">Under its name: “Simulated · Snapshot 7 of 7”.</span></li><li><span class="do">Open the <span class="key">RBQM</span> tab and press <span class="key">Start R</span>.</span><span class="see">The first run takes a few minutes while R starts. Then the tab reads “RBQM 12 OF 12”.</span></li><li><span class="do">Press <span class="key">QRY</span>.</span><span class="see">Query Rate, by site.</span></li></ol><p class="cap">Until the release, these steps work at <a href="https://jwildfire.github.io/study.viz/dev/">the dev site</a>; the released address still shows v0.1.0.</p></div>
+  <p class="src"><a href="https://github.com/jwildfire/study.viz/issues/62">study.viz #62</a><span class="dot"></span><a href="https://github.com/jwildfire/study.viz/issues/61">study.viz #61</a></p>
+</section>
+
+<div class="cut"><span>03 <em>/ SDTM and ADaM</em></span></div>
+<section id="pharmaverse">
+  <div class="hd"><h2>Build a study can add SDTM and ADaM by pharmaverse</h2></div>
+  <p class="what">Build a study offers two more layers, off unless you press one. SDTM tables are made by sdtm.oak from the raw tables, and ADaM tables by admiral from that SDTM. They show in the study view on the Overview tab. The charts still read the builder’s own ADaM tables.</p>
+  <figure class="solo own" style="--w:720px"><div class="lbl now">The form, as it opens</div><a class="frame" href="media/dev-build-layers-off.png"><img src="media/dev-build-layers-off.png" width="720" height="399" alt="Build a study's layers, then the heading PHARMAVERSE: SDTM AND ADAM BY SDTM.OAK AND ADMIRAL, with two buttons: SDTM, Left out; ADaM (admiral), Left out." loading="lazy"><span class="mk" style="left:11.89%;top:64.27%" aria-hidden="true">1</span><span class="mk" style="left:35.13%;top:64.27%" aria-hidden="true">2</span></a><ol class="legend"><li>“SDTM”: “Left out”.</li><li>“ADaM (admiral)”: “Left out”.</li></ol></figure>
+<p class="cap">The heading reads “PHARMAVERSE: SDTM AND ADAM BY SDTM.OAK AND ADMIRAL”. The note under it: “Left out unless you press one. Three domains, built off raw beside the layers above: DM, AE and LB, then ADSL, ADAE, ADLB and a Hy’s Law table. The first build with them fetches about 10 MB more.”</p>
+  <figure class="solo wide" style="--w:1400px"><div class="lbl now">Built with both: Built in 19.2 s</div><a class="frame" href="media/dev-built-pharmaverse.png"><img src="media/dev-built-pharmaverse.png" width="1400" height="820" alt="The built study DEMO-PHARMAVERSE: on the left its tables by layer, with SDTM and ADaM (admiral) open; on the right the table What each layer holds." loading="lazy"><span class="mk" style="left:23.36%;top:51.06%" aria-hidden="true">1</span><span class="mk" style="left:23.36%;top:67.93%" aria-hidden="true">2</span><span class="mk" style="left:67.01%;top:60.85%" aria-hidden="true">3</span></a><ol class="legend"><li>The SDTM layer and its tables.</li><li>The ADaM (admiral) layer and its tables.</li><li>What each layer holds.</li></ol></figure>
+<p class="cap">DEMO-PHARMAVERSE: Phase 1, 24 participants at 3 sites over 3 months, seed 11, both layers pressed. From pressing build to this screen took 51 seconds, R started fresh.</p>
+  <table class="reads">
+    <thead><tr><th>Layer</th><th>Tables</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td>SDTM</td><td data-h="Tables">Demographics, Adverse events, Lab results</td><td data-h="Rows">10,176</td></tr>
+      <tr><td>ADaM (admiral)</td><td data-h="Tables">Subject-level analysis table, by admiral, Adverse events analysis table, by admiral, Lab results analysis table, by admiral, Lab analysis table for Hy's Law, by admiral</td><td data-h="Rows">10,867</td></tr>
+    </tbody>
+  </table>
+  <p class="cap">From “What each layer holds” and the layer list, on this small study.</p>
+  <ul class="list"><li>After <span class="key">Load into the demo</span>, the chip read “DEMO-PHARMAVERSE”, and the Overview tab’s layer list included SDTM and ADaM (admiral).</li><li>The first build with these layers fetches about 10 MB more, the note says. This page did not measure it.</li><li>Every row of a built study is made up.</li></ul>
+  <div class="note try"><div class="lbl">Try it</div><ol class="steps"><li><span class="do">Open <a href="https://jwildfire.github.io/study.viz/">jwildfire.github.io/study.viz</a>. Press the study chip, <span class="key">Add a study</span>, then <span class="key">Describe a study</span>.</span><span class="see">Under “Pharmaverse”, two buttons read “Left out”.</span></li><li><span class="do">Keep the numbers small, press <span class="key">SDTM</span> and <span class="key">ADaM (admiral)</span>, then build the study.</span><span class="see">Allow a minute or two the first time, while R starts and fetches the packages.</span></li><li><span class="do">Fold <span class="key">Raw</span> and open <span class="key">SDTM</span> in the list on the left.</span><span class="see">DM, AE and LB.</span></li></ol><p class="cap">Until the release, these steps work at <a href="https://jwildfire.github.io/study.viz/dev/">the dev site</a>; the released address still shows v0.1.0.</p></div>
+  <p class="src"><a href="https://github.com/jwildfire/study.viz/issues/61">study.viz #61</a></p>
+</section>
+
+<div class="cut"><span>04 <em>/ more ready-made studies</em></span></div>
+<section id="studies">
+  <div class="hd"><h2>Six ready-made studies in the chip</h2></div>
+  <p class="what">The study chip and the Studies view list 6 of study.builder’s ready-made simulated studies, up from 3. OUTLIERS-P2 is a Phase 2 study where more sites stand out, LARGE-P3 a large Phase 3 study, and PILOT-MONITORING the monitoring study of section 2.</p>
+  <div class="pair">
+<figure><div class="lbl">Before: v0.1.0, released</div><a class="frame" href="media/before-chip-menu.png"><img src="media/before-chip-menu.png" width="385" height="521" alt="The study chip's list in the released app: Pilot study, Renamed columns, Liver cohort, labs only, RBQM study, READY-P1, READY-P2, PILOT-PROTOCOL." loading="lazy"></a><p class="cap">3 simulated: READY-P1, READY-P2, PILOT-PROTOCOL.</p></figure>
+<figure><div class="lbl now">Now: the dev site</div><a class="frame" href="media/dev-chip-menu.png"><img src="media/dev-chip-menu.png" width="385" height="675" alt="The study chip's list on the dev site: Pilot study, 4 files; Renamed columns, 4 files; Liver cohort, labs only, 1 file; RBQM study, 9 files; READY-P1, 40 participants · 4 sites; READY-P2, 150 participants · 20 sites; OUTLIERS-P2, 200 participants · 25 sites; LARGE-P3, 500 participants · 60 sites; PILOT-PROTOCOL, 120 participants · 12 sites; PILOT-MONITORING, 120 participants · 12 sites." loading="lazy"></a><p class="cap">4 demo studies, then 6 simulated.</p></figure>
+</div>
+  <table class="reads">
+    <thead><tr><th>New study</th><th>In the chip</th><th>On its Overview tab</th></tr></thead>
+    <tbody>
+      <tr><td>OUTLIERS-P2</td><td data-h="Chip">200 participants · 25 sites</td><td data-h="Overview">147 enrolled</td></tr>
+      <tr><td>LARGE-P3</td><td data-h="Chip">500 participants · 60 sites</td><td data-h="Overview">370 enrolled</td></tr>
+      <tr><td>PILOT-MONITORING</td><td data-h="Chip">120 participants · 12 sites</td><td data-h="Overview">88 enrolled</td></tr>
+    </tbody>
+  </table>
+  <figure class="solo wide" style="--w:1366px"><div class="lbl now">The Studies view, its simulated studies</div><a class="frame" href="media/dev-studies-simulated.png"><img src="media/dev-studies-simulated.png" width="1366" height="423" alt="The Studies view's simulated studies: READY-P1 Ready-made: Phase 1, small: 40 participants at 4 sites SIMULATED 40 participants · 4 sites OPEN; READY-P2 Ready-made: Phase 2 oncology: 150 participants at 20 sites SIMULATED 150 participants · 20 sites OPEN; OUTLIERS-P2 Ready-made: Phase 2 virology, many outliers: 200 participants at 25 sites SIMULATED 200 participants · 25 sites OPEN; LARGE-P3 Ready-made: Phase 3, large: 500 participants at 60 sites SIMULATED 500 participants · 60 sites OPEN; PILOT-PROTOCOL Ready-made: CDISC pilot protocol: 16 visits on its schedule of activities SIMULATED 120 participants · 12 sites OPEN; PILOT-MONITORING Ready-made: CDISC pilot protocol, for monitoring: with queries, data entry and data changes SIMULATED 120 participants · 12 sites OPEN." loading="lazy"></a></figure>
+<p class="cap">How the Studies view describes the new three: “Ready-made: Phase 2 virology, many outliers: 200 participants at 25 sites”; “Ready-made: Phase 3, large: 500 participants at 60 sites”; “Ready-made: CDISC pilot protocol, for monitoring: with queries, data entry and data changes”.</p>
+  <figure class="solo wide" style="--w:1400px"><div class="lbl now">OUTLIERS-P2, Overview</div><a class="frame" href="media/dev-outliers-overview.png"><img src="media/dev-outliers-overview.png" width="1400" height="620" alt="The Overview tab on OUTLIERS-P2: the study chip, a line of facts, and the study view." loading="lazy"></a></figure>
+<p class="cap">Under the chip: “Simulated · Snapshot 9 of 9”. The first facts: 200 Participants 147 enrolled, 25 Sites 3 countries.</p>
+  <div class="note try"><div class="lbl">Try it</div><ol class="steps"><li><span class="do">Open <a href="https://jwildfire.github.io/study.viz/">jwildfire.github.io/study.viz</a> and press the study chip.</span><span class="see">6 studies marked SIMULATED, from READY-P1 to PILOT-MONITORING.</span></li><li><span class="do">Press <span class="key">All studies</span>.</span><span class="see">The Studies view says what each one is.</span></li></ol><p class="cap">Until the release, these steps work at <a href="https://jwildfire.github.io/study.viz/dev/">the dev site</a>; the released address still shows v0.1.0.</p></div>
+  <p class="src"><a href="https://github.com/jwildfire/study.viz/issues/56">study.viz #56</a><span class="dot"></span><a href="https://github.com/jwildfire/study.viz/issues/61">study.viz #61</a></p>
+</section>
+
+<div class="cut"><span>05 <em>/ a link shows a picture</em></span></div>
+<section id="share">
+  <div class="hd"><h2>A link to the site shows a picture</h2></div>
+  <p class="what">The site now carries link-share tags. Pasted in a chat or a post, a link to the app can show the study.viz mark beside one of its charts, with the site’s name and a sentence on what it is.</p>
+  <figure class="solo wide" style="--w:1200px"><div class="lbl now">share.png, as served</div><a class="frame" href="media/share.png"><img src="media/share.png" width="1200" height="630" alt="The study.viz hex mark and wordmark beside a chart from the study.viz demo app." loading="lazy"></a></figure>
+<p class="cap">The picture itself: 1,200 by 630 pixels, image/png, 149 KB. “The study.viz hex mark and wordmark beside a chart from the study.viz demo app.” The repository’s <code>npm run share-image</code> makes it again.</p>
+  <div class="illus">
+    <div class="lbl">Illustration drawn for this page, not a screenshot</div>
+    <p class="say">Have a look: https://jwildfire.github.io/study.viz/</p>
+    <div class="bubble">
+      <img src="media/share.png" width="1200" height="630" alt="The study.viz share picture, as a link card might show it.">
+      <div class="meta"><span class="host">jwildfire.github.io/study.viz</span><strong>study.viz demo</strong>The study.viz demo app: load a study, check how its columns map, and review it in thirteen clinical safety charts and five biomarker charts.</div>
+    </div>
+  </div>
+  <p class="cap">Drawn from the tags the page carries. Each chat app draws its own card, and may crop the picture or leave out the sentence. No app was asked to show this link.</p>
+  <table class="reads">
+    <thead><tr><th>Tag</th><th>Reads</th></tr></thead>
+    <tbody>
+      <tr><td><code>og:title</code></td><td data-h="Reads">study.viz demo</td></tr>
+      <tr><td><code>og:description</code></td><td data-h="Reads">The study.viz demo app: load a study, check how its columns map, and review it in thirteen clinical safety charts and five biomarker charts.</td></tr>
+      <tr><td><code>og:url</code></td><td data-h="Reads">https://jwildfire.github.io/study.viz/</td></tr>
+      <tr><td><code>og:image</code></td><td data-h="Reads">https://jwildfire.github.io/study.viz/share.png</td></tr>
+      <tr><td><code>og:image:width</code></td><td data-h="Reads">1200</td></tr>
+      <tr><td><code>og:image:height</code></td><td data-h="Reads">630</td></tr>
+      <tr><td><code>twitter:card</code></td><td data-h="Reads">summary_large_image</td></tr>
+    </tbody>
+  </table>
+  <ul class="list"><li>The tags name the picture at the released address, “https://jwildfire.github.io/study.viz/share.png”. When captured that address answered 404: the picture is served there only from the release on. Until then, a link to the dev site names a picture that is not there yet.</li><li>The released v0.1.0 page carries none of these tags.</li></ul>
+  <p class="src"><a href="https://github.com/jwildfire/study.viz/issues/70">study.viz #70</a></p>
+</section>
+
+<div class="cut"><span>06 <em>/ a GitHub icon</em></span></div>
+<section id="github">
+  <div class="hd"><h2>A GitHub icon opens the repository</h2></div>
+  <p class="what">At the right end of the header, beside the status label, a GitHub icon opens <a href="https://github.com/jwildfire/study.viz">github.com/jwildfire/study.viz</a>. It is on every page the header is on; the capture found it on the Studies view, a chart tab and the RBQM tab.</p>
+  <div class="pair">
+<figure><div class="lbl">Before: v0.1.0, released</div><a class="frame" href="media/before-header-right.png"><img src="media/before-header-right.png" width="488" height="58" alt="The right end of the released app’s header: the tabs and the status label, no icon." loading="lazy"></a><p class="cap">No icon.</p></figure>
+<figure><div class="lbl now">Now: the dev site</div><a class="frame" href="media/dev-header-right.png"><img src="media/dev-header-right.png" width="515" height="58" alt="The right end of the dev site’s header: the tabs, the status label, and a GitHub icon." loading="lazy"></a><p class="cap">The icon is labeled “GitHub repository” for screen readers.</p></figure>
+</div>
+  <div class="note try"><div class="lbl">Try it</div><ol class="steps"><li><span class="do">Open <a href="https://jwildfire.github.io/study.viz/">jwildfire.github.io/study.viz</a> and press the icon at the right end of the header.</span><span class="see">The repository opens.</span></li></ol><p class="cap">Until the release, these steps work at <a href="https://jwildfire.github.io/study.viz/dev/">the dev site</a>; the released address still shows v0.1.0.</p></div>
+  <p class="src"><a href="https://github.com/jwildfire/study.viz/issues/68">study.viz #68</a></p>
+</section>
+
+<div class="cut"><span>07 <em>/ what it carries</em></span></div>
+<section id="held">
+  <div class="hd"><h2>What the app carries</h2></div>
+  <p class="what">Read from the repository at commit ffd327cb, and from the app’s footer.</p>
+  <ul class="list"><li>study.builder v0.8.1, copied from its release tag. In it the labels read Enrollment and Randomization: the capture read Enrollment, Randomization on Build a study, where the released app read Enrolment, Randomisation (<a href="https://github.com/jwildfire/study.viz/issues/61">study.viz #61</a>, <a href="https://github.com/jwildfire/study.viz/issues/66">study.viz #66</a>).</li><li>The charts are safety.viz v1.14.0’s bundle, and the footer names it: “study.viz 0.2.0 · safety.viz 1.14.0”, where the released app’s reads “study.viz 0.1.0 · safety.viz 1.13.0”. The release notes say the bundle is the same bytes as v1.13.0’s, so no chart changes (<a href="https://github.com/jwildfire/study.viz/issues/55">study.viz #55</a>).</li><li>The app’s files are study.viz’s own: the record that held each copied file to safety.viz, and <code>scripts/compare-demos.mjs</code>, are gone from the repository (<a href="https://github.com/jwildfire/study.viz/issues/38">study.viz #38</a>, <a href="https://github.com/jwildfire/obot.roadmap/issues/441">roadmap #441</a>).</li></ul>
+  <figure class="solo wide" style="--w:1400px"><div class="lbl now">The footer</div><a class="frame" href="media/dev-footer.png"><img src="media/dev-footer.png" width="1400" height="93" alt="The dev site's footer, ending study.viz 0.2.0 · safety.viz 1.14.0." loading="lazy"></a></figure>
+<p class="cap">“study.viz 0.2.0 · safety.viz 1.14.0”.</p>
+</section>
+
+<div class="cut"><span>08 <em>/ limits</em></span></div>
+<section id="limits">
+  <div class="hd"><h2>Limits</h2></div>
+  <div class="note">
+    <div class="lbl">What did not change</div>
+    <ul>
+      <li>The charts. The bundle is new by name only.</li>
+      <li>The 4 demo studies: Pilot study, Renamed columns, Liver cohort, labs only, RBQM study.</li>
+      <li>The app’s tabs, its Studies view, and how it maps a study’s columns. For a walk through the app, see the <a href="../study-viz-v0.1.0-demo/">study.viz v0.1.0 demo page</a>.</li>
+      <li>Nothing in the app is qualified. Every result should be confirmed.</li>
+    </ul>
+  </div>
+  <div class="note found">
+    <div class="lbl">What this page did not check</div>
+    <ul>
+      <li>That any number is right. The page shows what the app counts and draws, not that a rate or a metric is correct.</li>
+      <li>The ten ready-made studies study.builder built again, with their keys unchanged; that an SDTM lab result of a study built from settings is dated by its visit; and the test that holds the app’s copies of gsm’s workflows to study.builder’s index.</li>
+      <li>How any real chat app shows the link. The picture and tags were read; the card above is drawn.</li>
+      <li>The extra 10 MB the pharmaverse layers fetch, and that the charts still read the builder’s own ADaM.</li>
+      <li>That the demo studies’ adverse event charts are unchanged, and that the bundle is the same bytes as v1.13.0’s.</li>
+      <li>The repository’s tests, running it on your own machine, a phone, and any browser but Chromium. Times are from one run on one machine.</li>
+    </ul>
+  </div>
+</section>
+
+<div class="cut"><span>09 <em>/ where to check it</em></span></div>
+<section>
+  <div class="close">
+    <div>
+      <h3>The release</h3>
+      <ul>
+        <li>The <a href="https://github.com/jwildfire/study.viz/blob/dev/NEWS.md">release notes</a>.</li>
+        <li>The app, until the release: <a href="https://jwildfire.github.io/study.viz/dev/">the dev site</a>. After it: <a href="https://jwildfire.github.io/study.viz/">jwildfire.github.io/study.viz</a>.</li>
+        <li>The repository: <a href="https://github.com/jwildfire/study.viz">jwildfire/study.viz</a>.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Beside it</h3>
+      <ul>
+        <li><a href="../study-viz-v0.1.0-demo/">The study.viz v0.1.0 demo page</a>.</li>
+        <li><a href="https://github.com/jwildfire/study.builder">study.builder</a>: the builder and the study view.</li>
+        <li><a href="https://github.com/jwildfire/safety.viz">safety.viz</a>: the charts.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Data: the Pilot study is the public, de-identified CDISC Pilot 01 study. Every simulated study, DEMO-PHARMAVERSE included, is made up by study.builder: no real participant appears on this page.</p>
+  <p>Captured with Playwright and headless Chromium 149.0.7827.55 on December 22, 2026, from <a href="https://jwildfire.github.io/study.viz/dev/">the dev site, dev at ffd327cb</a>, beside <a href="https://jwildfire.github.io/study.viz/">the released site, v0.1.0</a>. Three runs of R in the browser are on this page. The repository was read with no sign-in. Every label, count and version quoted was read by the script, and 45 checks held them. How it was made: <a href="https://github.com/jwildfire/obot.roadmap/tree/main/reports/study-viz-v0.2.0-demo">this page’s folder</a>.</p>
+  <hr>
+  <p>This page was drafted by a Claude Code helper using Opus, for the oss.hq session to check.</p>
+</footer>
+
+</div>
+</body></html>
