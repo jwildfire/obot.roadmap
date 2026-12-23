@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>safety.viz v1.15.0 — annotated demo</title>
+<meta name="description" content="What changes in safety.viz v1.15.0: every page of the docs site now names a 1200 by 630 picture and its own title and description, so a link pasted into a chat or a post shows a preview. With the tags read from the site and steps to try.">
+<style>
+:root{
+  --paper:#faf7f0; --panel:#fffdf9; --ink:#17191c; --ink2:#454a51; --mute:#737882;
+  --rule:#e2dccf; --rule2:#c8bfa9;
+  --blue:#2f6fa8;        /* interactive: links, steps */
+  --bronze:#6c3270;      /* accent: the demo app's plum */
+  --ask:#a8640c; --askbg:#fff6e6;
+  --bad:#a23b3b; --badbg:#fff3f0;
+  --display:"Avenir Next","Avenir","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(47,111,168,.32);overflow-wrap:anywhere}
+a:hover{border-bottom-color:var(--blue)}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:2px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.018em;line-height:1.15;margin:0}
+code,.mono{font-family:var(--mono);font-size:.92em}
+code{overflow-wrap:anywhere}
+p{margin:0}
+
+/* ---------- masthead ---------- */
+.mast{padding:52px 0 26px}
+.eyebrow{font:600 11px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dot{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--rule2);vertical-align:middle}
+h1{font-size:clamp(30px,5vw,46px);margin:14px 0 0}
+h1 .v{color:var(--bronze)}
+.lede{max-width:66ch;margin:14px 0 0;font-size:17.5px;color:var(--ink2)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin:18px 0 0;font:500 12.5px/1.5 var(--mono);color:var(--mute)}
+
+/* ---------- callouts ---------- */
+.note{margin:22px 0 0;padding:16px 20px 18px;border:1px solid var(--rule);border-left:3px solid var(--bronze);border-radius:5px;background:var(--panel);font-size:15px;color:var(--ink2)}
+.note>.lbl{margin-bottom:10px}
+.note ol,.note ul{margin:0;padding-left:20px}
+.note li+li{margin-top:7px}
+.note p+p,.note p+ul,.note ul+p,.note ol+p,.note p+ol{margin-top:9px}
+.ask{border-left-color:var(--ask);background:var(--askbg);border-color:#ecd9b4;border-left-color:var(--ask)}
+.ask h3{font-size:17px;margin:20px 0 0;color:var(--ink)}
+.ask h3:first-of-type{margin-top:16px}
+.lbl{font:600 10.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.ask>.lbl{color:var(--ask)}
+.list{margin:14px 0 0;padding-left:20px;max-width:76ch;font-size:15.5px;color:var(--ink2)}
+.list li+li{margin-top:7px}
+
+/* ---------- steps to try ---------- */
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:12px}
+.steps li{counter-increment:s;position:relative;padding-left:34px}
+.steps li+li{margin-top:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;border:1px solid var(--blue);color:var(--blue);display:grid;place-items:center;font:600 11.5px/1 var(--mono)}
+.steps .do{display:block;color:var(--ink)}
+.steps .see{display:block;color:var(--ink2);font-size:14.5px}
+
+/* ---------- contents ---------- */
+.toc{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:30px 0 0;display:grid;grid-template-columns:repeat(4,1fr)}
+.toc a{display:block;padding:14px 16px 16px;border:0;border-left:1px solid var(--rule);border-top:1px solid var(--rule)}
+.toc a:nth-child(-n+4){border-top:0}
+.toc a:nth-child(4n+1){border-left:0}
+.toc a:hover{background:var(--panel)}
+.toc .ref{font:600 11px/1 var(--mono);color:var(--bronze);letter-spacing:.04em}
+.toc .t{display:block;margin-top:7px;font-family:var(--display);font-weight:600;font-size:15px;color:var(--ink);line-height:1.25}
+.toc .s{display:block;margin-top:5px;font-size:12.5px;color:var(--mute);line-height:1.4}
+
+/* ---------- sections ---------- */
+.cut{position:relative;margin:64px 0 0;height:0;border-top:1px dashed var(--rule2)}
+.cut span{position:absolute;top:-9px;left:0;background:var(--paper);padding-right:14px;font:600 12px/1 var(--mono);color:var(--bronze);letter-spacing:.06em}
+.cut span em{font-style:normal;color:var(--mute)}
+section{padding-top:26px}
+.hd{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+h2{font-size:clamp(22px,3vw,29px)}
+.what{max-width:70ch;margin:12px 0 0;font-size:17px;color:var(--ink2)}
+.src{margin:10px 0 0;font-size:13.5px;color:var(--mute);max-width:86ch}
+.src .dot{margin:0 6px}
+h3{font-size:19px;margin:42px 0 0}
+h3+.what{margin-top:8px;font-size:15.5px}
+
+/* ---------- figures ---------- */
+figure{margin:20px 0 0;position:relative}
+a.frame{position:relative;display:block;border:1px solid var(--rule);border-radius:5px;overflow:hidden;background:var(--panel);line-height:0}
+a.frame:hover{border-color:var(--rule2)}
+.frame img{display:block;width:100%;height:auto}
+.mk{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:var(--bronze);color:#fff;font:700 12px/22px var(--mono);text-align:center;box-shadow:0 0 0 2px #fff,0 1px 5px rgba(0,0,0,.4)}
+.mk.sm{width:16px;height:16px;font-size:9.5px;line-height:16px;box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(0,0,0,.4)}
+.cap{margin:12px 0 0;font-size:14.5px;color:var(--ink2);max-width:80ch}
+.legend{list-style:none;counter-reset:l;margin:12px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;font-size:14.5px;color:var(--ink2)}
+.legend li{counter-increment:l;position:relative;padding-left:30px}
+.legend li::before{content:counter(l);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--bronze);color:#fff;font:700 11px/20px var(--mono);text-align:center}
+.swap>input{position:absolute;opacity:0;pointer-events:none}
+.switch{display:inline-flex;border:1px solid var(--rule2);border-radius:999px;overflow:hidden;margin:0 0 10px;background:var(--panel)}
+.switch label{padding:8px 15px;font:600 12px/1 var(--mono);letter-spacing:.04em;color:var(--mute);cursor:pointer;user-select:none}
+.swap>input:nth-of-type(1):checked~.switch label:nth-of-type(1),
+.swap>input:nth-of-type(2):checked~.switch label:nth-of-type(2){background:var(--bronze);color:#fff}
+.swap>input:focus-visible~.switch{outline:2px solid var(--blue);outline-offset:2px}
+.swap>input:nth-of-type(1):checked~.frames .after,
+.swap>input:nth-of-type(2):checked~.frames .before,
+.swap>input:nth-of-type(1):checked~figcaption .is-after,
+.swap>input:nth-of-type(2):checked~figcaption .is-before{display:none}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,300px));gap:24px;margin-top:20px;align-items:start}
+.phones figure{margin:0}
+.states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;margin-top:20px;align-items:start}
+.states figure{margin:0}
+.states .cap{margin-top:8px}
+.states .lbl{margin:0 0 6px}
+.states .legend,.phones .legend{grid-template-columns:1fr}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 24px;margin-top:20px;align-items:start}
+.views figure{margin:0}
+.views .cap{margin-top:8px;font-size:13.5px}
+.views .lbl{margin:0 0 6px}
+.phones .lbl{margin:0 0 6px}
+.phones .legend{grid-template-columns:1fr}
+/* a button of the app's, inside a quoted sentence */
+.key{display:inline-block;padding:0 7px;margin:0 1px;border:1px solid var(--rule2);border-radius:999px;background:var(--panel);font:600 10.5px/1.7 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;vertical-align:.08em}
+/* a colour read from the app */
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:-.02em;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+h4{font:600 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:20px 0 0}
+h4:first-child{margin-top:0}
+.words{margin:8px 0 0;display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:7px 18px}
+.words dt{font-size:13.5px;color:var(--mute);padding-top:1px}
+.words dd{margin:0;color:var(--ink)}
+.try{border-left-color:var(--blue)}
+.key3 ul{list-style:none;padding-left:0}
+.rulings{margin:0;padding:0;list-style:none;counter-reset:r}
+.rulings>li{counter-increment:r;position:relative;padding-left:38px}
+.rulings>li+li{margin-top:20px}
+.rulings>li::before{content:counter(r);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--ask);color:#fff;display:grid;place-items:center;font:700 12px/1 var(--mono)}
+.rulings h3,.ask .rulings h3:first-of-type{font-size:17px;margin:0 0 6px;color:var(--ink)}
+.rulings ul{margin:0;padding-left:18px}
+
+/* ---------- closing ---------- */
+.close{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.close h3{margin-top:0}
+.close ul{margin:12px 0 0;padding-left:18px;font-size:14.5px;color:var(--ink2)}
+.close li+li{margin-top:6px}
+footer{margin:64px 0 0;border-top:1px solid var(--rule);padding:22px 0 60px;font-size:13.5px;color:var(--mute)}
+footer a{color:var(--mute);border-bottom-color:var(--rule2)}
+footer hr{border:0;border-top:1px solid var(--rule);margin:18px 0 14px}
+
+@media (max-width:900px){
+  .toc{grid-template-columns:1fr 1fr}
+  .toc a:nth-child(-n+4){border-top:1px solid var(--rule)}
+  .toc a:nth-child(-n+2){border-top:0}
+  .toc a:nth-child(4n+1){border-left:1px solid var(--rule)}
+  .toc a:nth-child(2n+1){border-left:0}
+  .close{grid-template-columns:1fr;gap:26px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .mast{padding-top:34px}
+  .toc{grid-template-columns:1fr}
+  .toc a,.toc a:nth-child(-n+4),.toc a:nth-child(4n+1){border-left:0;border-top:1px solid var(--rule)}
+  .toc a:first-child{border-top:0}
+  .legend{grid-template-columns:1fr}
+  .states{grid-template-columns:1fr}
+  .views{grid-template-columns:1fr}
+  .words{grid-template-columns:1fr;gap:2px 0}
+  .words dd{margin-bottom:10px}
+  .rulings>li{padding-left:32px}
+  .mk{width:16px;height:16px;font-size:9.5px;line-height:16px;box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(0,0,0,.4)}
+  .note{padding:14px 15px 16px}
+}
+
+
+/* ---------- v1.11.3: the listing's columns ---------- */
+.cols{margin:0;padding:12px 14px 12px 34px;border:1px solid var(--rule);border-radius:5px;background:var(--panel);font-size:14px;color:var(--ink)}
+.cols li+li{margin-top:2px}
+.narrow{max-width:760px}
+
+/* ---------- v1.11.3: before and after, side by side; stacked on a phone ---------- */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px;margin-top:20px;align-items:start}
+.pair figure{margin:0}
+.pair .lbl{margin:0 0 6px}
+.pair .lbl.now{color:var(--bronze)}
+.pair .legend{grid-template-columns:1fr}
+.pair+.cap{margin-top:10px}
+.pair~.pair{margin-top:28px}
+@media (max-width:640px){
+  .pair{grid-template-columns:1fr}
+}
+/* a long chip in a step wraps rather than widening the page at 390px */
+.steps .key{white-space:normal}
+.lbl{overflow-wrap:anywhere}
+
+/* ---------- v1.12.0: a single still, a decided-in-the-build callout, a reads table ---------- */
+.solo{max-width:760px;margin-top:22px}
+.solo .lbl{margin:0 0 6px}
+.solo .lbl.now{color:var(--bronze)}
+.solo .legend{grid-template-columns:1fr}
+.decided{border-left-color:var(--ask);background:var(--askbg);border-color:#ecd9b4;border-left-color:var(--ask)}
+.decided>.lbl{color:var(--ask)}
+.found{border-left-color:var(--bad);background:var(--badbg);border-color:#efd0c8;border-left-color:var(--bad)}
+.found>.lbl{color:var(--bad)}
+.reads{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px;color:var(--ink2)}
+.reads th,.reads td{text-align:left;vertical-align:top;padding:8px 10px;border-top:1px solid var(--rule)}
+.reads th{font:600 10.5px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border-top:0}
+.reads td:first-child{color:var(--ink)}
+.reads td{overflow-wrap:anywhere}
+.list.cites{font-size:14px}
+@media (max-width:640px){
+  .reads,.reads tbody,.reads tr,.reads td{display:block;width:100%}
+  .reads thead{display:none}
+  .reads tr{border-top:1px solid var(--rule);padding:8px 0}
+  .reads td{border:0;padding:2px 0}
+  .reads td[data-h]::before{content:attr(data-h) ": ";font:600 10.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+}
+
+/* ---------- v1.13.0: PNG stills at their own size, a status word, a wide table ---------- */
+/* A still narrower than the column is shown at its own size, not stretched. */
+figure.own{max-width:var(--w,760px)}
+.solo.wide{max-width:none}
+.views .lbl.now,.solo .lbl.now{color:var(--bronze)}
+#status-word{color:var(--bronze)}
+.reads.fit{table-layout:auto}
+.reads td.num,.reads th.num{text-align:right;white-space:nowrap}
+.toc a:nth-child(n+5){border-top:1px solid var(--rule)}
+.mast .note:first-of-type{margin-top:26px}
+.missing{display:grid;place-items:center;min-height:180px;padding:18px;border:1px dashed var(--rule2);border-radius:5px;background:var(--panel);color:var(--mute);font:500 13px/1.5 var(--mono);text-align:center}
+@media (max-width:640px){
+  .reads td.num{text-align:left}
+}
+
+/* ---------- v1.15.0: the link-share picture, a tag table, an illustrated chat ---------- */
+.reads td.tag{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.reads td.none{color:var(--mute);font-style:italic}
+.tagset+.tagset{margin-top:30px}
+.tagset h3{margin:30px 0 0;font-size:17px}
+.illus{max-width:460px;margin-top:20px;padding:16px;border:1px dashed var(--rule2);border-radius:8px;background:var(--panel)}
+.illus>.lbl{color:var(--ask)}
+.bubble{margin-top:8px;padding:12px 14px;border-radius:14px;background:#eef1f5;font-size:14.5px;color:var(--ink)}
+.bubble .said{display:block;color:var(--blue);overflow-wrap:anywhere}
+.preview{display:block;margin-top:10px;border-radius:10px;overflow:hidden;background:#fff;border:1px solid #d9dee5}
+.preview img{display:block;width:100%;height:auto}
+.preview .pv{display:block;padding:10px 12px 12px}
+.preview .host{display:block;font:500 11.5px/1.4 var(--mono);color:var(--mute);overflow-wrap:anywhere}
+.preview .pt{display:block;margin-top:3px;font-weight:600;color:var(--ink);line-height:1.3}
+.preview .pd{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--ink2)}
+details.pages{margin-top:14px;font-size:14px;color:var(--ink2)}
+details.pages summary{cursor:pointer;color:var(--blue)}
+details.pages ul{margin:10px 0 0;padding-left:18px;columns:2;column-gap:28px}
+@media (max-width:640px){
+  details.pages ul{columns:1}
+  .reads td.tag{white-space:normal}
+}
+
+</style>
+</head><body>
+<div class="wrap">
+
+<header class="mast">
+  <div class="eyebrow"><span>safety.viz</span><span class="dot"></span><span>v1.15.0</span><span class="dot"></span><span id="status-word">Release candidate</span><span class="dot"></span><span>Annotated demo</span></div>
+  <h1>safety.viz <span class="v">v1.15.0</span>: a link to the docs site shows a picture</h1>
+  <p class="lede">Paste a link to safety.viz’s docs site into a chat or a post, and the app can now show a preview: one picture of the site’s mark beside a Safety Histogram, with the page’s own title and description. No chart, setting or number changed.</p>
+  <div class="facts"><span>Captured 22 December 2026, 9:42 PM Eastern</span><span>Dev site at e22e4b0</span><span>24 of 24 checks held</span><span>54 pages read</span></div>
+
+  <div class="note">
+    <div class="lbl">Where it stands</div>
+    <ul>
+      <li id="rc-links">safety.viz v1.15.0 is a release candidate. It is not released until @jwildfire approves the candidate.</li>
+      <li>Everything here was read from safety.viz’s dev site, <a href="https://jwildfire.github.io/safety.viz/dev/">jwildfire.github.io/safety.viz/dev/</a>, published from commit e22e4b0, beside the released site, <a href="https://jwildfire.github.io/safety.viz/">jwildfire.github.io/safety.viz/</a>, published from 6125469, the commit tagged v1.14.0.</li>
+      <li>When this was captured, the dev site’s header read “v1.15.0” and the released site’s “v1.14.0”.</li>
+      <li>Nothing here is qualified or validated. The charts carry their own status labels, unchanged.</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <div class="lbl">In short</div>
+    <ul>
+      <li>One picture, <code>share.png</code>, 1,200 by 630 pixels and 60.6 KB, served at the site’s root.</li>
+      <li>All 54 pages of the dev site that its own links reach carry the eleven link-share tags, each with its own title, description and address, all naming that one picture.</li>
+      <li>The released site, v1.14.0, carries none of the ten new tags yet (the three pages compared carry only the plain description), and its <code>share.png</code> answers 404.</li>
+      <li>The tags name the released site’s addresses, so the picture they point at appears only once the release publishes it.</li>
+      <li>The Safety Histogram’s page and the chart bundle read the same on both sites, but for the version number.</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <div class="lbl">What to look at</div>
+    <ol>
+      <li>The picture, in section 1.</li>
+      <li>The illustration in section 4 of how a pasted link may look.</li>
+      <li>After the release: paste <a href="https://jwildfire.github.io/safety.viz/">jwildfire.github.io/safety.viz/</a> into a chat to yourself.</li>
+    </ol>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <a href="#picture"><span class="ref">01</span><span class="t">The picture</span><span class="s">1,200 by 630, 60.6 KB</span></a>
+  <a href="#tags"><span class="ref">02</span><span class="t">The tags, page by page</span><span class="s">Three pages, both sites</span></a>
+  <a href="#walk"><span class="ref">03</span><span class="t">Every page</span><span class="s">54 of 54 carry all eleven</span></a>
+  <a href="#looks"><span class="ref">04</span><span class="t">How a link may look</span><span class="s">An illustration, and steps to try</span></a>
+  <a href="#same"><span class="ref">05</span><span class="t">What did not change</span><span class="s">Charts, bundle, settings</span></a>
+  <a href="#limits"><span class="ref">06</span><span class="t">Not checked</span><span class="s">What this page did not try</span></a>
+</nav>
+
+<div class="cut"><span>01 <em>/ the picture</em></span></div>
+<section id="picture">
+  <div class="hd"><h2>One picture for every page</h2></div>
+  <p class="what">The picture an app shows beside a link: safety.viz’s mark and name, a line on what it is, the site’s address, and a Safety Histogram of albumin results drawn from the live demo’s public example data.</p>
+  <figure class="solo wide"><div class="lbl now">share.png, as the dev site serves it</div><a class="frame" href="media/share.png"><img src="media/share.png" width="1200" height="630" alt="The safety.viz mark and name beside a Safety Histogram of albumin results from the live demo, drawn from public example data." loading="lazy"></a></figure>
+  <dl class="words">
+    <dt>Address</dt><dd><a href="https://jwildfire.github.io/safety.viz/dev/share.png">jwildfire.github.io/safety.viz/dev/share.png</a> now; <a href="https://jwildfire.github.io/safety.viz/share.png">jwildfire.github.io/safety.viz/share.png</a> after the release, which answers 404 today.</dd>
+    <dt>File</dt><dd>image/png, 1,200 by 630 pixels (read from the file itself), 62,019 bytes.</dd>
+    <dt>Its text</dt><dd>Every page gives the same words for it, for a reader who cannot see it: “The safety.viz mark and name beside a Safety Histogram of albumin results from the live demo, drawn from public example data.”</dd>
+  </dl>
+  <div class="note try"><div class="lbl">Try it</div><ol class="steps"><li><span class="do">Open <a href="https://jwildfire.github.io/safety.viz/dev/share.png">jwildfire.github.io/safety.viz/dev/share.png</a>.</span><span class="see">The picture above, on its own.</span></li><li><span class="do">After the release, open <a href="https://jwildfire.github.io/safety.viz/share.png">jwildfire.github.io/safety.viz/share.png</a>.</span><span class="see">The same picture, from the released site; today it answers “not found”.</span></li></ol></div>
+</section>
+
+<div class="cut"><span>02 <em>/ the tags, page by page</em></span></div>
+<section id="tags">
+  <div class="hd"><h2>The tags, read from three pages</h2></div>
+  <p class="what">Each page names its picture and describes itself in eleven tags in its head, which an app reads when a link is pasted. They were read here as served, with no script run, as a link preview reads them. “None” means the tag is not on the page.</p>
+  <div class="tagset">
+  <h3>The home page (the gallery)</h3>
+  <p class="cap"><a href="https://jwildfire.github.io/safety.viz/dev/">jwildfire.github.io/safety.viz/dev/</a> beside <a href="https://jwildfire.github.io/safety.viz/">jwildfire.github.io/safety.viz/</a>.</p>
+  <table class="reads">
+    <thead><tr><th>Tag</th><th>Dev site</th><th>Released site, v1.14.0</th></tr></thead>
+    <tbody>
+      <tr><td class="tag">description</td><td data-h="Dev site">Thirteen classic clinical-safety graphics from the safetyGraphics ecosystem, rebuilt on Chart.js with live demos, requirement-traced test evidence, and generated API references.</td><td data-h="Released site">Thirteen classic clinical-safety graphics from the safetyGraphics ecosystem, rebuilt on Chart.js with live demos, requirement-traced test evidence, and generated API references.</td></tr>
+      <tr><td class="tag">og:type</td><td data-h="Dev site">website</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:site_name</td><td data-h="Dev site">safety.viz</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:title</td><td data-h="Dev site">safety.viz — clinical safety graphics</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:description</td><td data-h="Dev site">Thirteen classic clinical-safety graphics from the safetyGraphics ecosystem, rebuilt on Chart.js with live demos, requirement-traced test evidence, and generated API references.</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:url</td><td data-h="Dev site"><code>jwildfire.github.io/safety.viz/</code></td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:image</td><td data-h="Dev site"><code>jwildfire.github.io/safety.viz/share.png</code></td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:image:width</td><td data-h="Dev site">1200</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:image:height</td><td data-h="Dev site">630</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:image:alt</td><td data-h="Dev site">The safety.viz mark and name beside a Safety Histogram of albumin results from the live demo, drawn from public example data.</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">twitter:card</td><td data-h="Dev site">summary_large_image</td><td class="none" data-h="Released site">none</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="tagset">
+  <h3>A chart page (the Safety Histogram)</h3>
+  <p class="cap"><a href="https://jwildfire.github.io/safety.viz/dev/histogram/">jwildfire.github.io/safety.viz/dev/histogram/</a> beside <a href="https://jwildfire.github.io/safety.viz/histogram/">jwildfire.github.io/safety.viz/histogram/</a>.</p>
+  <table class="reads">
+    <thead><tr><th>Tag</th><th>Dev site</th><th>Released site, v1.14.0</th></tr></thead>
+    <tbody>
+      <tr><td class="tag">description</td><td data-h="Dev site">Live Safety Histogram demo: Distribution of a chosen lab or vital-sign measure with filters, grouping, normal-range overlay, and a linked participant listing.</td><td data-h="Released site">Live Safety Histogram demo: Distribution of a chosen lab or vital-sign measure with filters, grouping, normal-range overlay, and a linked participant listing.</td></tr>
+      <tr><td class="tag">og:type</td><td data-h="Dev site">website</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:site_name</td><td data-h="Dev site">safety.viz</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:title</td><td data-h="Dev site">Safety Histogram demo · safety.viz</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:description</td><td data-h="Dev site">Live Safety Histogram demo: Distribution of a chosen lab or vital-sign measure with filters, grouping, normal-range overlay, and a linked participant listing.</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:url</td><td data-h="Dev site"><code>jwildfire.github.io/safety.viz/histogram/</code></td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:image</td><td data-h="Dev site"><code>jwildfire.github.io/safety.viz/share.png</code></td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:image:width</td><td data-h="Dev site">1200</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:image:height</td><td data-h="Dev site">630</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:image:alt</td><td data-h="Dev site">The safety.viz mark and name beside a Safety Histogram of albumin results from the live demo, drawn from public example data.</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">twitter:card</td><td data-h="Dev site">summary_large_image</td><td class="none" data-h="Released site">none</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="tagset">
+  <h3>A guide (Architecture)</h3>
+  <p class="cap"><a href="https://jwildfire.github.io/safety.viz/dev/architecture.html">jwildfire.github.io/safety.viz/dev/architecture.html</a> beside <a href="https://jwildfire.github.io/safety.viz/architecture.html">jwildfire.github.io/safety.viz/architecture.html</a>.</p>
+  <table class="reads">
+    <thead><tr><th>Tag</th><th>Dev site</th><th>Released site, v1.14.0</th></tr></thead>
+    <tbody>
+      <tr><td class="tag">description</td><td data-h="Dev site">How safety.viz works: JSON-Schema data contracts, the shared renderer shell, committed versioned bundles, and the gsm.safety R bindings.</td><td data-h="Released site">How safety.viz works: JSON-Schema data contracts, the shared renderer shell, committed versioned bundles, and the gsm.safety R bindings.</td></tr>
+      <tr><td class="tag">og:type</td><td data-h="Dev site">website</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:site_name</td><td data-h="Dev site">safety.viz</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:title</td><td data-h="Dev site">Architecture · safety.viz</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:description</td><td data-h="Dev site">How safety.viz works: JSON-Schema data contracts, the shared renderer shell, committed versioned bundles, and the gsm.safety R bindings.</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:url</td><td data-h="Dev site"><code>jwildfire.github.io/safety.viz/architecture.html</code></td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:image</td><td data-h="Dev site"><code>jwildfire.github.io/safety.viz/share.png</code></td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:image:width</td><td data-h="Dev site">1200</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:image:height</td><td data-h="Dev site">630</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">og:image:alt</td><td data-h="Dev site">The safety.viz mark and name beside a Safety Histogram of albumin results from the live demo, drawn from public example data.</td><td class="none" data-h="Released site">none</td></tr>
+      <tr><td class="tag">twitter:card</td><td data-h="Dev site">summary_large_image</td><td class="none" data-h="Released site">none</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note">
+    <div class="lbl">Where the addresses point</div>
+    <ul>
+      <li>On every page of the dev site, <code>og:url</code> and <code>og:image</code> are full https addresses on the released site, <a href="https://jwildfire.github.io/safety.viz/">jwildfire.github.io/safety.viz/</a>: the page’s own address there, and the one picture at <code>jwildfire.github.io/safety.viz/share.png</code>.</li>
+      <li>So a dev page describes the page it will become on release. Until the release, the picture it names answers 404, and a link to the dev site pasted into a chat would show no picture.</li>
+    </ul>
+  </div>
+  <div class="note try"><div class="lbl">Try it</div><ol class="steps"><li><span class="do">Open <a href="https://jwildfire.github.io/safety.viz/dev/histogram/">the Safety Histogram’s page on the dev site</a> and view the page’s source (in most desktop browsers, Ctrl+U or Cmd+Option+U).</span><span class="see">Search for <code>og:image</code>: it names <code>jwildfire.github.io/safety.viz/share.png</code>.</span></li><li><span class="do">Do the same on <a href="https://jwildfire.github.io/safety.viz/histogram/">the released site</a>.</span><span class="see">No <code>og:</code> tag is there until the release.</span></li></ol></div>
+</section>
+
+<div class="cut"><span>03 <em>/ every page</em></span></div>
+<section id="walk">
+  <div class="hd"><h2>54 of 54 pages carry all eleven tags</h2></div>
+  <p class="what">The site has no sitemap. The capture started at the dev site’s home page and followed every link that stays on the dev site, page after page, until it found no new page, counting a folder and its <code>index.html</code> as one page. It read each page as served.</p>
+  <table class="reads">
+    <thead><tr><th>What was read</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Pages found</td><td data-h="Result">54: the home page, 14 chart pages, their 14 test-evidence and 14 API-reference pages, 7 chart guides, and <code>domains/</code>, <code>architecture.html</code>, <code>about.html</code>, <code>kit/</code></td></tr>
+      <tr><td>Carry all eleven tags</td><td data-h="Result">54</td></tr>
+      <tr><td>Their own address</td><td data-h="Result">54 different <code>og:url</code> values, each the page’s own address on the released site</td></tr>
+      <tr><td>Their own title and description</td><td data-h="Result">On every page <code>og:title</code> is the page’s title and <code>og:description</code> its description; 54 different titles</td></tr>
+      <tr><td>The picture they name</td><td data-h="Result">One, on every page: <code>jwildfire.github.io/safety.viz/share.png</code>, given as 1200 by 630, with <code>twitter:card</code> set to <code>summary_large_image</code></td></tr>
+    </tbody>
+  </table>
+  <details class="pages"><summary>The 54 pages read</summary><ul><li><code>(home)</code></li><li><code>histogram/</code></li><li><code>outlier-explorer/</code></li><li><code>results-over-time/</code></li><li><code>shift-plot/</code></li><li><code>delta-delta/</code></li><li><code>hep-explorer/</code></li><li><code>hep-waterfall/</code></li><li><code>participant-profile/</code></li><li><code>nep-explorer/</code></li><li><code>time-to-event/</code></li><li><code>ae-explorer/</code></li><li><code>ae-timelines/</code></li><li><code>qt-explorer/</code></li><li><code>patient-journey-explorer/</code></li><li><code>domains/</code></li><li><code>architecture.html</code></li><li><code>about.html</code></li><li><code>histogram/evidence.html</code></li><li><code>histogram/api.html</code></li><li><code>outlier-explorer/evidence.html</code></li><li><code>outlier-explorer/api.html</code></li><li><code>results-over-time/evidence.html</code></li><li><code>results-over-time/api.html</code></li><li><code>shift-plot/evidence.html</code></li><li><code>shift-plot/api.html</code></li><li><code>delta-delta/evidence.html</code></li><li><code>delta-delta/api.html</code></li><li><code>hep-explorer/evidence.html</code></li><li><code>hep-explorer/api.html</code></li><li><code>hep-waterfall/evidence.html</code></li><li><code>hep-waterfall/api.html</code></li><li><code>participant-profile/evidence.html</code></li><li><code>participant-profile/api.html</code></li><li><code>nep-explorer/evidence.html</code></li><li><code>nep-explorer/api.html</code></li><li><code>time-to-event/evidence.html</code></li><li><code>time-to-event/api.html</code></li><li><code>ae-explorer/evidence.html</code></li><li><code>ae-explorer/api.html</code></li><li><code>ae-timelines/evidence.html</code></li><li><code>ae-timelines/api.html</code></li><li><code>qt-explorer/evidence.html</code></li><li><code>qt-explorer/api.html</code></li><li><code>patient-journey-explorer/evidence.html</code></li><li><code>patient-journey-explorer/api.html</code></li><li><code>hep-explorer/guide.html</code></li><li><code>hep-waterfall/guide.html</code></li><li><code>participant-profile/guide.html</code></li><li><code>nep-explorer/guide.html</code></li><li><code>time-to-event/guide.html</code></li><li><code>qt-explorer/guide.html</code></li><li><code>patient-journey-explorer/guide.html</code></li><li><code>kit/</code></li></ul></details>
+  <p class="cap">A page no link reaches, such as the two forwarding pages under <code>demo/</code> or the not-found page, was not read.</p>
+</section>
+
+<div class="cut"><span>04 <em>/ how a link may look</em></span></div>
+<section id="looks">
+  <div class="hd"><h2>How a pasted link may look</h2></div>
+  <p class="what">Each app decides how to draw a preview from these tags; this page tried none. The box below is drawn for this page from the home page’s tags and the picture, to show what the tags hold; it imitates no app.</p>
+  <div class="illus" role="img" aria-label="An illustration, drawn for this page, of a chat message holding a link to the safety.viz site and, under it, a preview card with the picture, the site’s address, its title and its description.">
+  <div class="lbl">Illustration drawn for this page, not a capture of any app</div>
+  <div class="bubble">
+    <span class="said">jwildfire.github.io/safety.viz/</span>
+    <span class="preview">
+      <img src="media/share.png" width="1200" height="630" alt="">
+      <span class="pv">
+        <span class="host">jwildfire.github.io</span>
+        <span class="pt">safety.viz — clinical safety graphics</span>
+        <span class="pd">Thirteen classic clinical-safety graphics from the safetyGraphics ecosystem, rebuilt on Chart.js with live demos, requirement-traced test evidence, and generated API references.</span>
+      </span>
+    </span>
+  </div>
+</div>
+  <div class="note try"><div class="lbl">Try it</div><ol class="steps"><li><span class="do">Before the release: open <a href="https://jwildfire.github.io/safety.viz/dev/share.png">jwildfire.github.io/safety.viz/dev/share.png</a>, and view the source of <a href="https://jwildfire.github.io/safety.viz/dev/">the dev home page</a>.</span><span class="see">The picture opens; the source holds the eleven tags, with <code>og:image</code> naming jwildfire.github.io/safety.viz/share.png.</span></li><li><span class="do">After the release: paste <a href="https://jwildfire.github.io/safety.viz/">jwildfire.github.io/safety.viz/</a> or a chart page’s address into a chat to yourself, or into a draft post.</span><span class="see">A preview with the picture, the page’s title and its description, drawn the app’s own way.</span></li><li><span class="do">If the preview has no picture.</span><span class="see">Apps keep a preview for a while: an address shared before the release may keep its old look for some time. Try a page’s address that you have not shared before.</span></li></ol></div>
+</section>
+
+<div class="cut"><span>05 <em>/ what did not change</em></span></div>
+<section id="same">
+  <div class="hd"><h2>The charts, the bundle and the settings did not change</h2></div>
+  <p class="what">The release notes list one change, the link-share tags and picture (<a href="https://github.com/jwildfire/safety.viz/blob/dev/NEWS.md">release notes</a>). The capture read the Safety Histogram’s page on both sites and fetched the chart bundle each loads.</p>
+  <table class="reads">
+    <thead><tr><th>What was read</th><th>Dev site beside the released site</th></tr></thead>
+    <tbody>
+      <tr><td>The Safety Histogram page’s words</td><td data-h="Result">The same, but for the version number; the chart draws (30 charts on the page)</td></tr>
+      <tr><td>The chart bundle each page loads</td><td data-h="Result">The same bytes (1,652,072): <code>dist/safety.viz-1.15.0/safety.viz.js</code> and <code>dist/safety.viz-1.14.0/safety.viz.js</code></td></tr>
+    </tbody>
+  </table>
+  <figure class="solo wide"><div class="lbl now">The Safety Histogram, dev site</div><a class="frame" href="media/histogram-dev.png"><img src="media/histogram-dev.png" width="1400" height="900" alt="The Safety Histogram’s page on the dev site: its controls on the left and one histogram per measure." loading="lazy"></a></figure>
+  <p class="cap">Settings were not read here; the release notes name no change to them. Other chart pages were not compared.</p>
+</section>
+
+<div class="cut"><span>06 <em>/ not checked</em></span></div>
+<section id="limits">
+  <div class="hd"><h2>What this page did not check</h2></div>
+  <div class="note">
+    <div class="lbl">Not checked on this page</div>
+    <ul>
+      <li>No real chat or social app was tried, and no link-preview service was used. How any app draws the preview, and whether it shows the picture, is not known from here; the box in section 4 is an illustration.</li>
+      <li>The released site after the release: it was read only as v1.14.0. Whether its <code>share.png</code> answers and its pages carry the tags once v1.15.0 publishes is for a capture after the release.</li>
+      <li>The tags were read as served, with no script run, which is how link previews read them; the head as a browser builds it was not read.</li>
+      <li>Pages no link reaches, such as the forwarding pages under <code>demo/</code> and the not-found page.</li>
+      <li>Chart pages other than the Safety Histogram’s, and the settings, were not compared between the sites.</li>
+      <li>Whether the picture’s histogram matches the live demo’s albumin chart: not compared.</li>
+      <li>Any browser but Chromium, and a phone. The tests: this page ran none; they run in the repository’s required check.</li>
+    </ul>
+  </div>
+</section>
+
+<div class="cut"><span>07 <em>/ where to check it</em></span></div>
+<section>
+  <div class="close">
+    <div>
+      <h3>The release</h3>
+      <ul>
+        <li>The <a href="https://github.com/jwildfire/safety.viz/blob/dev/NEWS.md">release notes</a>, section v1.15.0.</li>
+        <li>The change: a link to the docs site shows a picture (<a href="https://github.com/jwildfire/safety.viz/issues/459">safety.viz #459</a>) (<a href="https://github.com/jwildfire/safety.viz/pull/460">pull request #460</a>).</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Beside it</h3>
+      <ul>
+        <li><a href="../sv-v1.14.0-demo/">The safety.viz v1.14.0 demo page</a>, the release before.</li>
+        <li>The <a href="https://jwildfire.github.io/safety.viz/">docs site</a> and its <a href="https://jwildfire.github.io/safety.viz/dev/">dev build</a>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Data: the chart page and the picture draw the public, de-identified CDISC Pilot 01 study (pharmaverseadam). No real participant appears on this page.</p>
+  <p>Captured with Playwright, Chromium 149.0.7827.55, headless, on 22 December 2026 at 9:42 PM Eastern, from safety.viz’s dev site (published from e22e4b0, header v1.15.0) and its released site (v1.14.0, 6125469). The tags were read from each page as served; which commit each site was published from was read from GitHub’s public API with no sign-in. Every address, count, size and tag quoted was read by the script, and 24 checks held them. How it was made, and how to take it again: <a href="https://github.com/jwildfire/obot.roadmap/tree/main/reports/sv-v1.15.0-demo">this page’s folder</a>.</p>
+  <hr>
+  <p>This page was drafted by a Claude Code helper using Opus, for the oss.hq session to check.</p>
+</footer>
+
+</div>
+</body></html>
