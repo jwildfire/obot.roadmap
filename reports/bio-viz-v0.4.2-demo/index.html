@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bio.viz v0.4.2 — annotated demo</title>
+<meta name="description" content="What bio.viz v0.4.2 changes: a link to any page of the site shows a picture when pasted into a chat or a post. The picture, the tags on every page, how a link might look, and how to try it.">
+<style>
+:root{
+  --paper:#faf7f0; --panel:#fffdf9; --ink:#17191c; --ink2:#454a51; --mute:#737882;
+  --rule:#e2dccf; --rule2:#c8bfa9;
+  --blue:#2f6fa8;        /* interactive: links, steps */
+  --bronze:#b4531a;      /* accent: the bio.viz site's orange, darkened for text, as on the v0.4.0 demo page */
+  --ask:#a8640c; --askbg:#fff6e6;
+  --bad:#a23b3b; --badbg:#fff3f0;
+  --display:"Avenir Next","Avenir","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(47,111,168,.32);overflow-wrap:anywhere}
+a:hover{border-bottom-color:var(--blue)}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:2px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.018em;line-height:1.15;margin:0}
+code,.mono{font-family:var(--mono);font-size:.92em}
+code{overflow-wrap:anywhere}
+p{margin:0}
+
+/* ---------- masthead ---------- */
+.mast{padding:52px 0 26px}
+.eyebrow{font:600 11px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dot{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--rule2);vertical-align:middle}
+h1{font-size:clamp(30px,5vw,46px);margin:14px 0 0}
+h1 .v{color:var(--bronze)}
+.lede{max-width:66ch;margin:14px 0 0;font-size:17.5px;color:var(--ink2)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin:18px 0 0;font:500 12.5px/1.5 var(--mono);color:var(--mute)}
+
+/* ---------- callouts ---------- */
+.note{margin:22px 0 0;padding:16px 20px 18px;border:1px solid var(--rule);border-left:3px solid var(--bronze);border-radius:5px;background:var(--panel);font-size:15px;color:var(--ink2)}
+.note>.lbl{margin-bottom:10px}
+.note ol,.note ul{margin:0;padding-left:20px}
+.note li+li{margin-top:7px}
+.note p+p,.note p+ul,.note ul+p,.note ol+p,.note p+ol{margin-top:9px}
+.ask{border-left-color:var(--ask);background:var(--askbg);border-color:#ecd9b4;border-left-color:var(--ask)}
+.ask h3{font-size:17px;margin:20px 0 0;color:var(--ink)}
+.ask h3:first-of-type{margin-top:16px}
+.lbl{font:600 10.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.ask>.lbl{color:var(--ask)}
+.list{margin:14px 0 0;padding-left:20px;max-width:76ch;font-size:15.5px;color:var(--ink2)}
+.list li+li{margin-top:7px}
+
+/* ---------- steps to try ---------- */
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:12px}
+.steps li{counter-increment:s;position:relative;padding-left:34px}
+.steps li+li{margin-top:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;border:1px solid var(--blue);color:var(--blue);display:grid;place-items:center;font:600 11.5px/1 var(--mono)}
+.steps .do{display:block;color:var(--ink)}
+.steps .see{display:block;color:var(--ink2);font-size:14.5px}
+
+/* ---------- contents ---------- */
+.toc{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:30px 0 0;display:grid;grid-template-columns:repeat(4,1fr)}
+.toc a{display:block;padding:14px 16px 16px;border:0;border-left:1px solid var(--rule);border-top:1px solid var(--rule)}
+.toc a:nth-child(-n+4){border-top:0}
+.toc a:nth-child(4n+1){border-left:0}
+.toc a:hover{background:var(--panel)}
+.toc .ref{font:600 11px/1 var(--mono);color:var(--bronze);letter-spacing:.04em}
+.toc .t{display:block;margin-top:7px;font-family:var(--display);font-weight:600;font-size:15px;color:var(--ink);line-height:1.25}
+.toc .s{display:block;margin-top:5px;font-size:12.5px;color:var(--mute);line-height:1.4}
+
+/* ---------- sections ---------- */
+.cut{position:relative;margin:64px 0 0;height:0;border-top:1px dashed var(--rule2)}
+.cut span{position:absolute;top:-9px;left:0;background:var(--paper);padding-right:14px;font:600 12px/1 var(--mono);color:var(--bronze);letter-spacing:.06em}
+.cut span em{font-style:normal;color:var(--mute)}
+section{padding-top:26px}
+.hd{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+h2{font-size:clamp(22px,3vw,29px)}
+.what{max-width:70ch;margin:12px 0 0;font-size:17px;color:var(--ink2)}
+.src{margin:10px 0 0;font-size:13.5px;color:var(--mute);max-width:86ch}
+.src .dot{margin:0 6px}
+h3{font-size:19px;margin:42px 0 0}
+h3+.what{margin-top:8px;font-size:15.5px}
+
+/* ---------- figures ---------- */
+figure{margin:20px 0 0;position:relative}
+a.frame{position:relative;display:block;border:1px solid var(--rule);border-radius:5px;overflow:hidden;background:var(--panel);line-height:0}
+a.frame:hover{border-color:var(--rule2)}
+.frame img{display:block;width:100%;height:auto}
+.mk{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:var(--bronze);color:#fff;font:700 12px/22px var(--mono);text-align:center;box-shadow:0 0 0 2px #fff,0 1px 5px rgba(0,0,0,.4)}
+.mk.sm{width:16px;height:16px;font-size:9.5px;line-height:16px;box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(0,0,0,.4)}
+.cap{margin:12px 0 0;font-size:14.5px;color:var(--ink2);max-width:80ch}
+.legend{list-style:none;counter-reset:l;margin:12px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;font-size:14.5px;color:var(--ink2)}
+.legend li{counter-increment:l;position:relative;padding-left:30px}
+.legend li::before{content:counter(l);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--bronze);color:#fff;font:700 11px/20px var(--mono);text-align:center}
+.swap>input{position:absolute;opacity:0;pointer-events:none}
+.switch{display:inline-flex;border:1px solid var(--rule2);border-radius:999px;overflow:hidden;margin:0 0 10px;background:var(--panel)}
+.switch label{padding:8px 15px;font:600 12px/1 var(--mono);letter-spacing:.04em;color:var(--mute);cursor:pointer;user-select:none}
+.swap>input:nth-of-type(1):checked~.switch label:nth-of-type(1),
+.swap>input:nth-of-type(2):checked~.switch label:nth-of-type(2){background:var(--bronze);color:#fff}
+.swap>input:focus-visible~.switch{outline:2px solid var(--blue);outline-offset:2px}
+.swap>input:nth-of-type(1):checked~.frames .after,
+.swap>input:nth-of-type(2):checked~.frames .before,
+.swap>input:nth-of-type(1):checked~figcaption .is-after,
+.swap>input:nth-of-type(2):checked~figcaption .is-before{display:none}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,300px));gap:24px;margin-top:20px;align-items:start}
+.phones figure{margin:0}
+.states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;margin-top:20px;align-items:start}
+.states figure{margin:0}
+.states .cap{margin-top:8px}
+.states .lbl{margin:0 0 6px}
+.states .legend,.phones .legend{grid-template-columns:1fr}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 24px;margin-top:20px;align-items:start}
+.views figure{margin:0}
+.views .cap{margin-top:8px;font-size:13.5px}
+.views .lbl{margin:0 0 6px}
+.phones .lbl{margin:0 0 6px}
+.phones .legend{grid-template-columns:1fr}
+/* a button of the app's, inside a quoted sentence */
+.key{display:inline-block;padding:0 7px;margin:0 1px;border:1px solid var(--rule2);border-radius:999px;background:var(--panel);font:600 10.5px/1.7 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;vertical-align:.08em}
+/* a colour read from the app */
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:-.02em;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+h4{font:600 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:20px 0 0}
+h4:first-child{margin-top:0}
+.words{margin:8px 0 0;display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:7px 18px}
+.words dt{font-size:13.5px;color:var(--mute);padding-top:1px}
+.words dd{margin:0;color:var(--ink)}
+.try{border-left-color:var(--blue)}
+.key3 ul{list-style:none;padding-left:0}
+.rulings{margin:0;padding:0;list-style:none;counter-reset:r}
+.rulings>li{counter-increment:r;position:relative;padding-left:38px}
+.rulings>li+li{margin-top:20px}
+.rulings>li::before{content:counter(r);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--ask);color:#fff;display:grid;place-items:center;font:700 12px/1 var(--mono)}
+.rulings h3,.ask .rulings h3:first-of-type{font-size:17px;margin:0 0 6px;color:var(--ink)}
+.rulings ul{margin:0;padding-left:18px}
+
+/* ---------- closing ---------- */
+.close{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.close h3{margin-top:0}
+.close ul{margin:12px 0 0;padding-left:18px;font-size:14.5px;color:var(--ink2)}
+.close li+li{margin-top:6px}
+footer{margin:64px 0 0;border-top:1px solid var(--rule);padding:22px 0 60px;font-size:13.5px;color:var(--mute)}
+footer a{color:var(--mute);border-bottom-color:var(--rule2)}
+footer hr{border:0;border-top:1px solid var(--rule);margin:18px 0 14px}
+
+@media (max-width:900px){
+  .toc{grid-template-columns:1fr 1fr}
+  .toc a:nth-child(-n+4){border-top:1px solid var(--rule)}
+  .toc a:nth-child(-n+2){border-top:0}
+  .toc a:nth-child(4n+1){border-left:1px solid var(--rule)}
+  .toc a:nth-child(2n+1){border-left:0}
+  .close{grid-template-columns:1fr;gap:26px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .mast{padding-top:34px}
+  .toc{grid-template-columns:1fr}
+  .toc a,.toc a:nth-child(-n+4),.toc a:nth-child(4n+1){border-left:0;border-top:1px solid var(--rule)}
+  .toc a:first-child{border-top:0}
+  .legend{grid-template-columns:1fr}
+  .states{grid-template-columns:1fr}
+  .views{grid-template-columns:1fr}
+  .words{grid-template-columns:1fr;gap:2px 0}
+  .words dd{margin-bottom:10px}
+  .rulings>li{padding-left:32px}
+  .mk{width:16px;height:16px;font-size:9.5px;line-height:16px;box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(0,0,0,.4)}
+  .note{padding:14px 15px 16px}
+}
+
+
+/* ---------- v1.11.3: the listing's columns ---------- */
+.cols{margin:0;padding:12px 14px 12px 34px;border:1px solid var(--rule);border-radius:5px;background:var(--panel);font-size:14px;color:var(--ink)}
+.cols li+li{margin-top:2px}
+.narrow{max-width:760px}
+
+/* ---------- v1.11.3: before and after, side by side; stacked on a phone ---------- */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px;margin-top:20px;align-items:start}
+.pair figure{margin:0}
+.pair .lbl{margin:0 0 6px}
+.pair .lbl.now{color:var(--bronze)}
+.pair .legend{grid-template-columns:1fr}
+.pair+.cap{margin-top:10px}
+.pair~.pair{margin-top:28px}
+@media (max-width:640px){
+  .pair{grid-template-columns:1fr}
+}
+/* a long chip in a step wraps rather than widening the page at 390px */
+.steps .key{white-space:normal}
+.lbl{overflow-wrap:anywhere}
+
+/* ---------- v1.12.0: a single still, a decided-in-the-build callout, a reads table ---------- */
+.solo{max-width:760px;margin-top:22px}
+.solo .lbl{margin:0 0 6px}
+.solo .lbl.now{color:var(--bronze)}
+.solo .legend{grid-template-columns:1fr}
+.decided{border-left-color:var(--ask);background:var(--askbg);border-color:#ecd9b4;border-left-color:var(--ask)}
+.decided>.lbl{color:var(--ask)}
+.found{border-left-color:var(--bad);background:var(--badbg);border-color:#efd0c8;border-left-color:var(--bad)}
+.found>.lbl{color:var(--bad)}
+.reads{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px;color:var(--ink2)}
+.reads th,.reads td{text-align:left;vertical-align:top;padding:8px 10px;border-top:1px solid var(--rule)}
+.reads th{font:600 10.5px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border-top:0}
+.reads td:first-child{color:var(--ink)}
+.reads td{overflow-wrap:anywhere}
+.list.cites{font-size:14px}
+@media (max-width:640px){
+  .reads,.reads tbody,.reads tr,.reads td{display:block;width:100%}
+  .reads thead{display:none}
+  .reads tr{border-top:1px solid var(--rule);padding:8px 0}
+  .reads td{border:0;padding:2px 0}
+  .reads td[data-h]::before{content:attr(data-h) ": ";font:600 10.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+}
+
+/* ---------- v1.13.0: PNG stills at their own size, a status word, a wide table ---------- */
+/* A still narrower than the column is shown at its own size, not stretched. */
+figure.own{max-width:var(--w,760px)}
+.solo.wide{max-width:none}
+.views .lbl.now,.solo .lbl.now{color:var(--bronze)}
+#status-word{color:var(--bronze)}
+.reads.fit{table-layout:auto}
+.reads td.num,.reads th.num{text-align:right;white-space:nowrap}
+.toc a:nth-child(n+5){border-top:1px solid var(--rule)}
+.mast .note:first-of-type{margin-top:26px}
+.missing{display:grid;place-items:center;min-height:180px;padding:18px;border:1px dashed var(--rule2);border-radius:5px;background:var(--panel);color:var(--mute);font:500 13px/1.5 var(--mono);text-align:center}
+@media (max-width:640px){
+  .reads td.num{text-align:left}
+}
+
+/* ---------- bio.viz v0.4.2: a table of tags, a drawn link card ---------- */
+.reads.tags td:first-child{white-space:nowrap;font-family:var(--mono);font-size:12.5px}
+.reads.tags td.none{color:var(--mute);font-style:italic}
+.reads.tags .len{color:var(--mute);font-size:12.5px}
+.illus{max-width:440px;margin-top:20px}
+.illus>.lbl{color:var(--ask)}
+.bubble{border:1px solid var(--rule2);border-radius:14px;background:var(--panel);padding:12px 14px 14px}
+.bubble .said{font-size:14.5px;color:var(--ink)}
+.bubble .said a{word-break:break-all}
+.lcard{margin-top:10px;border:1px solid var(--rule);border-left:3px solid var(--rule2);border-radius:6px;overflow:hidden;background:#fff}
+.lcard img{display:block;width:100%;height:auto}
+.lcard .tx{padding:9px 12px 11px}
+.lcard .sn{font:600 11px/1.3 var(--mono);letter-spacing:.06em;color:var(--mute);text-transform:uppercase}
+.lcard .tt{margin-top:3px;font-weight:600;font-size:15px;line-height:1.3;color:var(--ink)}
+.lcard .ds{margin-top:3px;font-size:13.5px;line-height:1.45;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:640px){
+  .reads.tags td:first-child{white-space:normal}
+}
+
+</style>
+</head><body>
+<div class="wrap">
+
+<header class="mast">
+  <div class="eyebrow"><span>bio.viz</span><span class="dot"></span><span>v0.4.2</span><span class="dot"></span><span id="status-word">Release candidate</span><span class="dot"></span><span>Annotated demo</span></div>
+  <h1>bio.viz <span class="v">v0.4.2</span>: a link to the site shows a picture</h1>
+  <p class="lede">Paste a link to any page of the bio.viz site into a chat or a post, and the app can now show a picture, the page’s title and a line about it, instead of a bare address. This release changes nothing else: no chart, setting or number.</p>
+  <div class="facts"><span>Captured 22 December 2026, 9:29 PM Eastern</span><span>Dev site at 7c84638</span><span>20 of 20 checks held</span><span>27 pages read</span></div>
+
+  <div class="note">
+    <div class="lbl">Where it stands</div>
+    <ul>
+      <li id="rc-links">bio.viz v0.4.2 is a release candidate. It is not released until @jwildfire approves it.</li>
+      <li>The change is on bio.viz’s dev site, <a href="https://jwildfire.github.io/bio.viz/dev/">jwildfire.github.io/bio.viz/dev/</a>, built from commit 7c84638. Its header read “v0.4.1” when this was captured: the version moves in a later commit, before the release.</li>
+      <li>The released site, <a href="https://jwildfire.github.io/bio.viz/">jwildfire.github.io/bio.viz/</a>, read “v0.4.1” (commit d53e1a3). It carried none of the new tags, and its picture’s address answered 404: it gains both when the release is published.</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <div class="lbl">In short</div>
+    <ul>
+      <li>One picture for the whole site, <a href="https://jwildfire.github.io/bio.viz/dev/share.png">share.png</a>: 1,200 by 630 pixels, 109 KB, bio.viz’s mark beside the Group comparison’s trend tiles.</li>
+      <li>All 27 pages read on the dev site carry all eleven link-share tags, each with its own title, description and address, and all naming that one picture.</li>
+      <li>The tags name the released site’s addresses, so the picture they name is served from the released site once the release is published; until then the picture’s address there answers 404.</li>
+      <li>The charts, their bundle and their settings did not change. The Group comparison page drew the same on both sites, pixel for pixel.</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <div class="lbl">What to look at</div>
+    <ol>
+      <li>The picture, in section 01: it is what a chat or a post will show.</li>
+      <li>The drawing in section 04 of how a link might look.</li>
+      <li>After the release, paste <a href="https://jwildfire.github.io/bio.viz/">jwildfire.github.io/bio.viz/</a> into a chat with yourself.</li>
+    </ol>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <a href="#picture"><span class="ref">01</span><span class="t">The picture</span><span class="s">1,200 by 630, 109 KB</span></a>
+  <a href="#tags"><span class="ref">02</span><span class="t">The tags, page by page</span><span class="s">Three pages of different kinds</span></a>
+  <a href="#every"><span class="ref">03</span><span class="t">Every page</span><span class="s">27 of 27 carry all eleven</span></a>
+  <a href="#looks"><span class="ref">04</span><span class="t">How a link might look</span><span class="s">An illustration</span></a>
+  <a href="#try"><span class="ref">05</span><span class="t">Try it yourself</span><span class="s">Before and after the release</span></a>
+  <a href="#same"><span class="ref">06</span><span class="t">What did not change</span><span class="s">Charts, bundle, settings</span></a>
+  <a href="#limits"><span class="ref">07</span><span class="t">What this page did not check</span><span class="s">No real app was tried</span></a>
+</nav>
+
+<div class="cut"><span>01 <em>/ the picture</em></span></div>
+<section id="picture">
+  <div class="hd"><h2>One picture for every page</h2></div>
+  <p class="what">Every page names the same picture, served at the site’s root as <code>share.png</code>. It is the dev site’s copy, fetched as served.</p>
+  <figure class="solo wide"><div class="lbl now">share.png, dev site</div><a class="frame" href="media/share.png"><img src="media/share.png" width="1200" height="630" alt="bio.viz: biomarker charts with every test computed by R, beside a trend tile per biomarker from its live demo." loading="lazy"></a></figure>
+<p class="cap">Fetched from <a href="https://jwildfire.github.io/bio.viz/dev/share.png">jwildfire.github.io/bio.viz/dev/share.png</a>.</p>
+  <table class="reads">
+    <thead><tr><th>What was read</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>The dev site’s <code>share.png</code></td><td data-h="Result">Answered 200 as <code>image/png</code></td></tr>
+      <tr><td>Its size</td><td data-h="Result">A PNG of 1,200 by 630 pixels, 111,176 bytes (109 KB)</td></tr>
+      <tr><td>The address the tags name, <a href="https://jwildfire.github.io/bio.viz/share.png">jwildfire.github.io/bio.viz/share.png</a></td><td data-h="Result">On the released site; answered 404 (it is published with the release)</td></tr>
+      <tr><td>Its words for a screen reader (<code>og:image:alt</code>)</td><td data-h="Result">“bio.viz: biomarker charts with every test computed by R, beside a trend tile per biomarker from its live demo.”</td></tr>
+    </tbody>
+  </table>
+  <p class="cap">The picture is made by the repository’s <code>npm run share-image</code>, from the Group comparison’s live demo (<a href="https://github.com/jwildfire/bio.viz/issues/147">bio.viz #147</a>).</p>
+</section>
+
+<div class="cut"><span>02 <em>/ the tags, page by page</em></span></div>
+<section id="tags">
+  <div class="hd"><h2>The tags in three pages’ heads</h2></div>
+  <p class="what">Read in Chromium from each page’s head, on the dev site and on the released site. “none” means the page does not carry the tag. A description over 180 characters is cut here and its length given.</p>
+  <h3>The home page</h3>
+  <p class="src"><a href="https://jwildfire.github.io/bio.viz/dev/index.html">jwildfire.github.io/bio.viz/dev/index.html</a> beside <a href="https://jwildfire.github.io/bio.viz/index.html">jwildfire.github.io/bio.viz/index.html</a></p>
+  <table class="reads tags">
+    <thead><tr><th>Tag</th><th>Dev site</th><th>Released site, v0.4.1</th></tr></thead>
+    <tbody><tr><td>description</td><td data-h="Dev site">bio.viz 0.4.1: charts for comparing groups and relating variables in biomarker data, with every statistical test computed by R. This page names the build it carries.</td><td data-h="Released site">bio.viz 0.4.1: charts for comparing groups and relating variables in biomarker data, with every statistical test computed by R. This page names the build it carries.</td></tr><tr><td>og:type</td><td data-h="Dev site">website</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:site_name</td><td data-h="Dev site">bio.viz</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:title</td><td data-h="Dev site">bio.viz — biomarker charts with every test computed by R</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:description</td><td data-h="Dev site">bio.viz 0.4.1: charts for comparing groups and relating variables in biomarker data, with every statistical test computed by R. This page names the build it carries.</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:url</td><td data-h="Dev site">https://jwildfire.github.io/bio.viz/</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:image</td><td data-h="Dev site">https://jwildfire.github.io/bio.viz/share.png</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:image:width</td><td data-h="Dev site">1200</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:image:height</td><td data-h="Dev site">630</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:image:alt</td><td data-h="Dev site">bio.viz: biomarker charts with every test computed by R, beside a trend tile per biomarker from its live demo.</td><td class="none" data-h="Released site">none</td></tr><tr><td>twitter:card</td><td data-h="Dev site">summary_large_image</td><td class="none" data-h="Released site">none</td></tr></tbody>
+  </table>
+  <p class="cap">Its <code>og:url</code> is <a href="https://jwildfire.github.io/bio.viz/">jwildfire.github.io/bio.viz/</a>, on the released site; its <code>og:image</code> is on the released site.</p>
+  <h3>A chart’s demo page (Group comparison)</h3>
+  <p class="src"><a href="https://jwildfire.github.io/bio.viz/dev/group-comparison/index.html">jwildfire.github.io/bio.viz/dev/group-comparison/index.html</a> beside <a href="https://jwildfire.github.io/bio.viz/group-comparison/index.html">jwildfire.github.io/bio.viz/group-comparison/index.html</a></p>
+  <table class="reads tags">
+    <thead><tr><th>Tag</th><th>Dev site</th><th>Released site, v0.4.1</th></tr></thead>
+    <tbody><tr><td>description</td><td data-h="Dev site">The bio.viz Group comparison chart, live, on the synthetic study: Does this biomarker differ between these groups? One value across the levels of a category at chosen visits, as… <span class="len">(764 characters in all)</span></td><td data-h="Released site">The bio.viz Group comparison chart, live, on the synthetic study: Does this biomarker differ between these groups? One value across the levels of a category at chosen visits, as… <span class="len">(764 characters in all)</span></td></tr><tr><td>og:type</td><td data-h="Dev site">website</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:site_name</td><td data-h="Dev site">bio.viz</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:title</td><td data-h="Dev site">Group comparison: live demo · bio.viz</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:description</td><td data-h="Dev site">The bio.viz Group comparison chart, live, on the synthetic study: Does this biomarker differ between these groups? One value across the levels of a category at chosen visits, as… <span class="len">(764 characters in all)</span></td><td class="none" data-h="Released site">none</td></tr><tr><td>og:url</td><td data-h="Dev site">https://jwildfire.github.io/bio.viz/group-comparison/</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:image</td><td data-h="Dev site">https://jwildfire.github.io/bio.viz/share.png</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:image:width</td><td data-h="Dev site">1200</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:image:height</td><td data-h="Dev site">630</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:image:alt</td><td data-h="Dev site">bio.viz: biomarker charts with every test computed by R, beside a trend tile per biomarker from its live demo.</td><td class="none" data-h="Released site">none</td></tr><tr><td>twitter:card</td><td data-h="Dev site">summary_large_image</td><td class="none" data-h="Released site">none</td></tr></tbody>
+  </table>
+  <p class="cap">Its <code>og:url</code> is <a href="https://jwildfire.github.io/bio.viz/group-comparison/">jwildfire.github.io/bio.viz/group-comparison/</a>, on the released site; its <code>og:image</code> is on the released site.</p>
+  <h3>An API page (Group comparison)</h3>
+  <p class="src"><a href="https://jwildfire.github.io/bio.viz/dev/group-comparison/api.html">jwildfire.github.io/bio.viz/dev/group-comparison/api.html</a> beside <a href="https://jwildfire.github.io/bio.viz/group-comparison/api.html">jwildfire.github.io/bio.viz/group-comparison/api.html</a></p>
+  <table class="reads tags">
+    <thead><tr><th>Tag</th><th>Dev site</th><th>Released site, v0.4.1</th></tr></thead>
+    <tbody><tr><td>description</td><td data-h="Dev site">The interface of the bio.viz Group comparison module: what it exports, what each call takes and what it answers.</td><td data-h="Released site">The interface of the bio.viz Group comparison module: what it exports, what each call takes and what it answers.</td></tr><tr><td>og:type</td><td data-h="Dev site">website</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:site_name</td><td data-h="Dev site">bio.viz</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:title</td><td data-h="Dev site">Group comparison: API reference · bio.viz</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:description</td><td data-h="Dev site">The interface of the bio.viz Group comparison module: what it exports, what each call takes and what it answers.</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:url</td><td data-h="Dev site">https://jwildfire.github.io/bio.viz/group-comparison/api.html</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:image</td><td data-h="Dev site">https://jwildfire.github.io/bio.viz/share.png</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:image:width</td><td data-h="Dev site">1200</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:image:height</td><td data-h="Dev site">630</td><td class="none" data-h="Released site">none</td></tr><tr><td>og:image:alt</td><td data-h="Dev site">bio.viz: biomarker charts with every test computed by R, beside a trend tile per biomarker from its live demo.</td><td class="none" data-h="Released site">none</td></tr><tr><td>twitter:card</td><td data-h="Dev site">summary_large_image</td><td class="none" data-h="Released site">none</td></tr></tbody>
+  </table>
+  <p class="cap">Its <code>og:url</code> is <a href="https://jwildfire.github.io/bio.viz/group-comparison/api.html">jwildfire.github.io/bio.viz/group-comparison/api.html</a>, on the released site; its <code>og:image</code> is on the released site.</p>
+  <div class="note">
+    <div class="lbl">Where the addresses point</div>
+    <ul>
+      <li>On the dev site, every page’s <code>og:url</code> and <code>og:image</code> are full https addresses on the released site, <a href="https://jwildfire.github.io/bio.viz/">jwildfire.github.io/bio.viz/</a>, not on the dev site: a link shared from either site names the released page and its picture.</li>
+      <li>So, before the release, the picture the tags name answers 404, and an app shown a dev-site link today may draw it with no picture.</li>
+      <li>The plain <code>description</code> tag was on the released site’s pages already; the ten others are new.</li>
+    </ul>
+  </div>
+</section>
+
+<div class="cut"><span>03 <em>/ every page</em></span></div>
+<section id="every">
+  <div class="hd"><h2>27 of 27 pages carry all eleven tags</h2></div>
+  <p class="what">The capture found the pages by walking the site’s own links: from the home page, it followed every link to another page of the dev site (the header’s navigation, the gallery’s menu and links in each page’s body), and read each page’s head as served.</p>
+  <table class="reads">
+    <thead><tr><th>What was read</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Pages found and read</td><td data-h="Result">27: 1 home page, 1 gallery page, 7 demo or guide pages, 9 API pages, 9 evidence pages</td></tr>
+      <tr><td>Pages with all eleven tags</td><td data-h="Result">27</td></tr>
+      <tr><td>Their own title and description</td><td data-h="Result">27 different titles and 27 different descriptions; on 27 the title is the page’s own <code>&lt;title&gt;</code>, and on 27 the description is its own <code>description</code></td></tr>
+      <tr><td>Their own address</td><td data-h="Result">On 27, <code>og:url</code> is the page’s own address on the released site; no two pages share one</td></tr>
+      <tr><td>The picture they name</td><td data-h="Result">One, for all: <a href="https://jwildfire.github.io/bio.viz/share.png">jwildfire.github.io/bio.viz/share.png</a></td></tr>
+      <tr><td>The same pages on the released site</td><td data-h="Result">27 of 27 answered 200; 0 carry any of the new tags; 27 carry the plain description</td></tr>
+    </tbody>
+  </table>
+  <p class="cap">A page that no other page links to would not be found this way. The site’s chart bundles, scripts and data files are not pages and were not read.</p>
+</section>
+
+<div class="cut"><span>04 <em>/ how a link might look</em></span></div>
+<section id="looks">
+  <div class="hd"><h2>How a link might look in a chat</h2></div>
+  <p class="what">Each app draws a link in its own way, and some show less than this. The drawing below uses only what the home page’s tags give: the site’s name, the title, the description and the picture.</p>
+  <figure class="illus">
+    <div class="lbl">Illustration drawn for this page, not a capture of any app</div>
+    <div class="bubble">
+      <div class="said">Charts for the biomarker work: <a href="https://jwildfire.github.io/bio.viz/">jwildfire.github.io/bio.viz/</a></div>
+      <div class="lcard">
+        <img src="media/share.png" width="1200" height="630" alt="The bio.viz link-share picture, as in section 01.">
+        <div class="tx">
+          <div class="sn">bio.viz</div>
+          <div class="tt">bio.viz — biomarker charts with every test computed by R</div>
+          <div class="ds">bio.viz 0.4.1: charts for comparing groups and relating variables in biomarker data, with every statistical test computed by R. This page names the build it carries.</div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <p class="cap">The sentence in the bubble is made up for the drawing. Apps commonly cut a long description to a line or two; the Group comparison page’s runs to 764 characters.</p>
+</section>
+
+<div class="cut"><span>05 <em>/ try it yourself</em></span></div>
+<section id="try">
+  <div class="hd"><h2>Try it yourself</h2></div>
+  <div class="note try"><div class="lbl">Before the release</div><ol class="steps"><li><span class="do">Open <a href="https://jwildfire.github.io/bio.viz/dev/share.png">jwildfire.github.io/bio.viz/dev/share.png</a>.</span><span class="see">The picture in section 01, 1,200 by 630.</span></li><li><span class="do">Open <a href="https://jwildfire.github.io/bio.viz/dev/">jwildfire.github.io/bio.viz/dev/</a>, then view the page’s source (on a computer, Ctrl+U or Command+Option+U) and look for <code>og:image</code>.</span><span class="see">The eleven tags sit near the top, with jwildfire.github.io/bio.viz/share.png as the picture.</span></li><li><span class="do">Do the same on <a href="https://jwildfire.github.io/bio.viz/dev/group-comparison/">the Group comparison page</a>.</span><span class="see">Its own title, “Group comparison: live demo · bio.viz”, and its own address.</span></li></ol></div>
+  <div class="note try"><div class="lbl">After the release</div><ol class="steps"><li><span class="do">Open <a href="https://jwildfire.github.io/bio.viz/share.png">jwildfire.github.io/bio.viz/share.png</a>.</span><span class="see">The same picture, now from the released site.</span></li><li><span class="do">Paste <a href="https://jwildfire.github.io/bio.viz/">jwildfire.github.io/bio.viz/</a> into a chat with yourself, or into a post you do not send.</span><span class="see">The app should show the picture, the title and the description.</span></li><li><span class="do">Try a deeper page, such as the Group comparison’s.</span><span class="see">The same picture, with that page’s own title and description.</span></li></ol></div>
+  <div class="note decided">
+    <div class="lbl">Apps keep old previews</div>
+    <p>Chat and social apps cache what they read for a link. An address shared before the release may keep its old, bare look for a while. A page address not shared before shows the new look first.</p>
+  </div>
+</section>
+
+<div class="cut"><span>06 <em>/ what did not change</em></span></div>
+<section id="same">
+  <div class="hd"><h2>The charts are unchanged</h2></div>
+  <p class="what">The release notes say no chart, setting or number changed (<a href="https://github.com/jwildfire/bio.viz/blob/dev/NEWS.md">NEWS.md</a>). The capture opened the Group comparison’s live demo on both sites and compared what it drew. R was not started.</p>
+  <table class="reads">
+    <thead><tr><th>What was read</th><th>Dev site beside the released site</th></tr></thead>
+    <tbody>
+      <tr><td>The chart as drawn</td><td data-h="Result">The same, pixel for pixel: the two stills of the page below its header (1,400 by 832) were the same bytes</td></tr>
+      <tr><td>The page’s words</td><td data-h="Result">The same, but for the version it names: the dev site says “0.4.1 with development changes”, the released site “0.4.1”</td></tr>
+      <tr><td>The chart bundle, <code>dist/bio.viz-0.4.1/bio.viz.js</code></td><td data-h="Result">The same file but for its development flag: 585,118 bytes beside 585,119</td></tr>
+    </tbody>
+  </table>
+  <figure class="solo wide"><div class="lbl now">The Group comparison, dev site</div><a class="frame" href="media/chart-dev.png"><img src="media/chart-dev.png" width="1400" height="832" alt="The bio.viz Group comparison live demo: controls on the left, and a tile for each of twelve biomarkers with a line per arm across the visits." loading="lazy"></a></figure>
+<p class="cap">The same still was taken on the released site; its bytes matched this one, so it is not shown twice.</p>
+  <ul class="list">
+    <li>The one-line difference in the bundle is its development flag, which makes a chart name itself “with development changes”. It was turned on again on <code>dev</code> on 27 November, after v0.4.1 was released (<a href="https://github.com/jwildfire/bio.viz/pull/145">bio.viz #145</a>), not by this change, which touched no file under <code>dist/</code>. The released v0.4.1 bundle has it off.</li>
+    <li>The other five charts and the settings were not compared here. The repository’s own tests run on every change; this page ran none.</li>
+  </ul>
+</section>
+
+<div class="cut"><span>07 <em>/ what this page did not check</em></span></div>
+<section id="limits">
+  <div class="hd"><h2>What this page did not check</h2></div>
+  <div class="note">
+    <div class="lbl">Not checked</div>
+    <ul>
+      <li>No real chat or social app was tried, and no app’s link-preview checker was used. Section 04 is a drawing, not a capture.</li>
+      <li>The released site with the tags: it is not published until the release. The capture can be taken again after it.</li>
+      <li>Pages no link leads to, and files that are not pages.</li>
+      <li>How each app cuts a long title or description, or crops the picture.</li>
+      <li>Any browser but Chromium, and a phone, for the site itself.</li>
+      <li>Charts other than the Group comparison, and anything that needs R.</li>
+    </ul>
+  </div>
+</section>
+
+<div class="cut"><span>08 <em>/ where to check it</em></span></div>
+<section>
+  <div class="close">
+    <div>
+      <h3>The release</h3>
+      <ul>
+        <li>The <a href="https://github.com/jwildfire/bio.viz/blob/dev/NEWS.md">release notes</a>, section v0.4.2, still headed v0.4.1.9000 (Upcoming) on <code>dev</code> when this was captured.</li>
+        <li>The change: a link to the site shows a picture (<a href="https://github.com/jwildfire/bio.viz/issues/147">bio.viz #147</a>) (<a href="https://github.com/jwildfire/bio.viz/pull/148">pull request #148</a>).</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Beside it</h3>
+      <ul>
+        <li><a href="../biomarker-v0.4-demo/">The bio.viz and gsm.bio v0.4.0 demo page</a>, which still describes every chart.</li>
+        <li>The <a href="https://jwildfire.github.io/bio.viz/dev/">dev site</a> and the <a href="https://jwildfire.github.io/bio.viz/">released site</a>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Data: the Group comparison draws bio.viz’s synthetic study, 200 made-up participants. No real participant appears on this page.</p>
+  <p>Captured with Playwright, Chromium 149.0.7827.55, headless, on 22 December 2026 at 9:29 PM Eastern from bio.viz’s dev site (built from 7c84638, header “v0.4.1”) and its released site (commit d53e1a3, header “v0.4.1”). Every address, tag, count and size quoted from the sites was read by the script, and 20 checks held them. How it was made, and how to take it again: <a href="https://github.com/jwildfire/obot.roadmap/tree/main/reports/bio-viz-v0.4.2-demo">this page’s folder</a>.</p>
+  <hr>
+  <p>This page was drafted by a Claude Code helper using Opus, for the oss.hq session to check.</p>
+</footer>
+
+</div>
+</body></html>
