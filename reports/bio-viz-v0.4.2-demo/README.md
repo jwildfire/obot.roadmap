@@ -26,10 +26,11 @@ The change: [bio.viz#147](https://github.com/jwildfire/bio.viz/issues/147), [pul
 
 ## How it was made
 
-- `capture.cjs` uses Playwright with headless Chromium (149.0.7827.55 on this run). It ran on 22 December 2026 at 9:29 PM Eastern (`site.captured` in `capture.json`) against:
-  - the dev site, `https://jwildfire.github.io/bio.viz/dev/`, built from 7c84638 (pull request #148), header "v0.4.1";
+- `capture.cjs` uses Playwright with headless Chromium (149.0.7827.55 on this run). It ran on 22 December 2026 at 10:57 PM Eastern (`site.captured` in `capture.json`, 2026-12-23T03:57:34Z) against:
+  - the dev site, `https://jwildfire.github.io/bio.viz/dev/`, built from a3e4790 (pull request #152), header "v0.4.2";
   - the released site, `https://jwildfire.github.io/bio.viz/`, built from d53e1a3, header "v0.4.1".
-- The script reads each version from the page and assumes none. Its checks hold for a dev site at 0.4.1 or 0.4.2, so it can be run again after the version commit.
+- The script reads each version from the page and assumes none. Its checks hold for a dev site at 0.4.1 or 0.4.2. When the dev header and the released header differ, `build.cjs` words the page as "the version this release takes" and compares the two chart bundles with the version set aside.
+- The two bundles it compared are `dist/bio.viz-0.4.2/bio.viz.js` on the dev site and `dist/bio.viz-0.4.1/bio.viz.js` on the released site. With the development flag and the version number set aside they were the same, and neither Group comparison page said "with development changes".
 - Pages are found by a breadth-first walk from the home page, following every link to another `.html` page of the same site (header navigation, the gallery's menu, links in page bodies), up to 400 pages. Heads are read from the served HTML; the three detail pages are read again in Chromium.
 - Run it with Playwright from any checkout that has it installed, by setting `PLAYWRIGHT` to that `node_modules/playwright` folder:
 
@@ -45,9 +46,10 @@ The change: [bio.viz#147](https://github.com/jwildfire/bio.viz/issues/147), [pul
 
 ## Things the page states that the capture does not read
 
-- That the development flag in the dev bundle was turned back on by commit 131c04a8 (pull request #145, 27 November 2026, after v0.4.1 was released), and that pull request #148 changed no file under `dist/`: bio.viz's git history. The capture reads only that the two bundles differ in that one line.
+- That the release bundle `dist/bio.viz-0.4.2/` is v0.4.1's code under the new version number, built with the development flag off, so the released v0.4.2 will not call itself "with development changes": bio.viz's git history. The capture reads that the two bundles match once the flag and the version are set aside, and that neither page says "with development changes"; it does not read the flag's setting in either file.
+- That commit 131c04a8 (pull request #145, after v0.4.1 was released) turned the flag on on the dev branch, and that commit a3e47904 (pull request #152) put the older folder `dist/bio.viz-0.4.1/` back to the files v0.4.1 released: bio.viz's git history. The page cites only #145 for this; #152 is named in this file and in the capture's commit, not on the page.
 - That the picture is made by `npm run share-image` and shows bio.viz's mark beside the Group comparison's trend tiles: bio.viz's `NEWS.md` and the picture itself, as looked at.
-- That no chart, setting or number changed: the release notes (`NEWS.md`, section v0.4.2). The capture compares one chart, the Group comparison.
+- That no chart, setting or number changed: the release notes (`NEWS.md`, section v0.4.2, headed "(Upcoming)" on `dev` until the release). The capture compares one chart, the Group comparison.
 - That chat and social apps cache what they read for a link, and commonly cut a long description to a line or two: general knowledge, not measured. No app was tried.
 - The drawing in section 04 is drawn for the page from the home page's tags; it is not a capture of any app.
 - The issues and pull requests linked.

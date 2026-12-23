@@ -72,6 +72,8 @@ const rootCommit = short(c.site.root.commit);
 const home = D.find((d) => d.rel === 'index.html');
 const named = PIC.named;
 const notYet = R.state === 'not yet';
+// True once dev carries the release's own version and bundle.
+const moved = c.site.devVersion !== c.site.rootVersion;
 const kindWords = Object.entries(P.kinds)
   .map(([k, v]) => `${n(v)} ${k === 'home' ? 'home page' : k === 'gallery' ? 'gallery page' : `${k}${v === 1 ? '' : 's'}`}`)
   .join(', ');
@@ -128,7 +130,7 @@ ${css}
     <div class="lbl">Where it stands</div>
     <ul>
       <li id="rc-links">${STANDS}</li>
-      <li>The change is on bio.viz’s dev site, ${a(DEV, url(DEV))}, built from commit ${esc(devCommit)}. Its header read ${q(devVersion)} when this was captured: the version moves in a later commit, before the release.</li>
+      <li>The change is on bio.viz’s dev site, ${a(DEV, url(DEV))}, built from commit ${esc(devCommit)}. Its header read ${q(devVersion)} when this was captured${moved ? ', the version this release takes.' : ': the version moves in a later commit, before the release.'}</li>
       <li>The released site, ${a(ROOT, url(ROOT))}, read ${q(rootVersion)} (commit ${esc(rootCommit)}). ${notYet ? 'It carried none of the new tags, and its picture’s address answered 404: it gains both when the release is published.' : 'It already carried the new tags when this was captured.'}</li>
     </ul>
   </div>
@@ -267,12 +269,12 @@ ${css}
     <tbody>
       <tr><td>The chart as drawn</td><td data-h="Result">${S.samePixels ? `The same, pixel for pixel: the two stills of the page below its header (${n(c.stills['chart-dev.png'].width)} by ${n(c.stills['chart-dev.png'].height)}) were the same bytes` : 'The stills differ; see the folder’s capture.json'}</td></tr>
       <tr><td>The page’s words</td><td data-h="Result">The same, but for the version it names${S.devPhrase[0] && !S.devPhrase[1] ? ': the dev site says “0.4.1 with development changes”, the released site “0.4.1”' : ''}</td></tr>
-      <tr><td>The chart bundle, <code>${esc(S.dev.bundle)}</code></td><td data-h="Result">${S.sameBundle ? 'The same bytes' : `The same file but for its development flag${S.dev.bundle !== S.released.bundle ? ' and version' : ''}: ${n(S.bytes[0])} bytes beside ${n(S.bytes[1])}`}</td></tr>
+      <tr><td>The chart bundle, <code>${esc(S.dev.bundle)}</code></td><td data-h="Result">${S.sameBundle ? 'The same bytes' : (moved ? `The same file as the released <code>${esc(S.released.bundle)}</code> but for the version it names: ${n(S.bytes[0])} bytes beside ${n(S.bytes[1])}` : `The same file but for its development flag${S.dev.bundle !== S.released.bundle ? ' and version' : ''}: ${n(S.bytes[0])} bytes beside ${n(S.bytes[1])}`)}</td></tr>
     </tbody>
   </table>
   ${solo('chart-dev.png', 'The Group comparison, dev site', 'The bio.viz Group comparison live demo: controls on the left, and a tile for each of twelve biomarkers with a line per arm across the visits.', `The same still was taken on the released site; its bytes matched this one, so it is not shown twice.`)}
   <ul class="list">
-    ${S.sameBundle ? '' : `<li>The one-line difference in the bundle is its development flag, which makes a chart name itself “with development changes”. It was turned on again on <code>dev</code> on 27 November, after v0.4.1 was released${cite(`${BV}/pull/145`, 'bio.viz #145')}, not by this change, which touched no file under <code>dist/</code>. The released v0.4.1 bundle has it off.</li>`}
+    ${S.sameBundle ? '' : moved ? `<li>The capture set the version and the development flag aside and found the two bundles the same. Neither page said “with development changes”: the release bundle is built with the flag off, as v0.4.1’s was. Between the two releases <code>dev</code> carried it turned on${cite(`${BV}/pull/145`, 'bio.viz #145')}.</li>` : `<li>The one-line difference in the bundle is its development flag, which makes a chart name itself “with development changes”. It was turned on again on <code>dev</code> on 27 November, after v0.4.1 was released${cite(`${BV}/pull/145`, 'bio.viz #145')}, not by this change, which touched no file under <code>dist/</code>. The released v0.4.1 bundle has it off.</li>`}
     <li>The other five charts and the settings were not compared here. The repository’s own tests run on every change; this page ran none.</li>
   </ul>
 </section>
@@ -299,7 +301,7 @@ ${css}
     <div>
       <h3>The release</h3>
       <ul>
-        <li>The ${a(NOTES, 'release notes')}, section v0.4.2, still headed v0.4.1.9000 (Upcoming) on <code>dev</code> when this was captured.</li>
+        <li>The ${a(NOTES, 'release notes')}, section v0.4.2${moved ? ', headed “(Upcoming)” on <code>dev</code> until the release.' : ', still headed v0.4.1.9000 (Upcoming) on <code>dev</code> when this was captured.'}</li>
         <li>The change: a link to the site shows a picture${cite(ISSUE, 'bio.viz #147')}${cite(PULL, 'pull request #148')}.</li>
       </ul>
     </div>
